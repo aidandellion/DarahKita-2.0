@@ -1,8 +1,10 @@
 package com.example.darahkita.activities.staff;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,24 +16,33 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.darahkita.R;
+import com.example.darahkita.api.ApiClient;
+import com.example.darahkita.api.ApiError;
+import com.example.darahkita.api.StatusRequest;
+import com.example.darahkita.api.StatusResponse;
 import com.google.android.material.button.MaterialButton;
-import com.google.firebase.Timestamp;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.WriteBatch;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Today's queue for staff. Status changes go through the DarahKita API
+ * (PATCH staff/bookings/{id}/status). The server checks the centre and the
+ * allowed transition, and moves closed bookings to "donation" itself.
+ */
 public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHolder> {
+
+    private static final String TAG = "QueueAdapter";
 
     private final Context context;
     private final List<DocumentSnapshot> bookingList;
     private final Map<String, String> fullnameMap;
     private final Map<String, String> bloodTypeMap;
-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
     public QueueAdapter(Context context, List<DocumentSnapshot> bookingList,
                         Map<String, String> fullnameMap, Map<String, String> bloodTypeMap) {
@@ -65,6 +76,8 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
         String timeslot = doc.getString("timeslot");
         holder.tvTimeslot.setText(timeslot != null ? timeslot : "-");
 
+        holder.btnStatus.setEnabled(true);
+
         if (status.equalsIgnoreCase("Eligible")) {
             // Donor already passed eligibility check -> staff can now mark donation complete
             holder.btnStatus.setText("Complete");
@@ -92,14 +105,14 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
                 .setItems(options, (dialog, which) -> {
                     switch (options[which]) {
                         case "Eligible":
-                            markEligible(doc, holder);
+                            updateStatus(doc, holder, "Eligible", null);
                             break;
                         case "Ineligible":
-                            finalizeStatus(doc, holder, "Ineligible",
+                            updateStatus(doc, holder, "Ineligible",
                                     "This donor is not eligible to donate (ineligible).");
                             break;
                         case "Absent":
-                            finalizeStatus(doc, holder, "Absent",
+                            updateStatus(doc, holder, "Absent",
                                     "This donor was absent for the appointment (absent).");
                             break;
                     }
@@ -107,70 +120,120 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
                 .show();
     }
 
-    private void markEligible(DocumentSnapshot doc, QueueViewHolder holder) {
-        // Stays in "booking" collection, just status flips -> remains visible in Today Queue
-        doc.getReference().update("status", "Eligible")
-                .addOnSuccessListener(unused -> {
-                    int position = holder.getAdapterPosition();
-                    if (position != RecyclerView.NO_POSITION) {
-                        notifyItemChanged(position);
-                    }
-                })
-                .addOnFailureListener(e ->
-                        Toast.makeText(context, "Failed to update: " + e.getMessage(), Toast.LENGTH_LONG).show());
-    }
-
     private void confirmCompleted(DocumentSnapshot doc, QueueViewHolder holder) {
         new AlertDialog.Builder(context)
                 .setTitle("Confirm")
                 .setMessage("Mark this donor's donation process as complete?")
                 .setPositiveButton("Yes", (dialog, which) ->
-                        finalizeStatus(doc, holder, "Completed",
+                        updateStatus(doc, holder, "Completed",
                                 "The donation process has been successfully recorded (completed)."))
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     /**
-     * Used for terminal states: Ineligible, Absent, Completed.
-     * Copies the full booking doc into "donation", overwrites final status,
-     * deletes it from "booking", shows a popup, then removes it from the
-     * Today Queue list in-place (no refetch needed).
+     * Sends the new status to the API.
+     * Eligible: the booking stays in the queue (the Firestore listener refreshes it).
+     * Completed / Ineligible / Absent: the server moves it to "donation", so it is removed from the list.
      */
-    private void finalizeStatus(DocumentSnapshot doc, QueueViewHolder holder, String finalStatus, String popupMessage) {
-        WriteBatch batch = db.batch();
-        DocumentReference bookingRef = doc.getReference();
-        DocumentReference donationRef = db.collection("donation").document();
+    private void updateStatus(DocumentSnapshot doc, QueueViewHolder holder,
+                              String newStatus, String popupMessage) {
+        setLoading(holder, true);
 
-        String userId = doc.getString("userID");
+        ApiClient.get().updateStatus(doc.getId(), new StatusRequest(newStatus))
+                .enqueue(new Callback<StatusResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<StatusResponse> call,
+                                           @NonNull Response<StatusResponse> response) {
+                        if (isContextGone()) return;
 
-        Map<String, Object> data = doc.getData();
-        if (data == null) data = new HashMap<>();
-        data.put("status", finalStatus);
-        data.put("bookingID", doc.getId());
-        data.put("recordedAt", Timestamp.now());
+                        if (!response.isSuccessful()) {
+                            setLoading(holder, false);
+                            showError(ApiError.from(response), response.code());
+                            return;
+                        }
 
-        // ← ADD THIS: get bloodType from map
-        String bloodType = bloodTypeMap.getOrDefault(userId, "N/A");
-        data.put("bloodType", bloodType);
+                        if ("Eligible".equals(newStatus)) {
+                            setLoading(holder, false);
+                            Toast.makeText(context, "Donor marked as eligible", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
 
-        batch.set(donationRef, data);
-        batch.delete(bookingRef);
+                        new AlertDialog.Builder(context)
+                                .setTitle("Status updated")
+                                .setMessage(popupMessage)
+                                .setPositiveButton("OK", null)
+                                .show();
 
-        batch.commit().addOnSuccessListener(unused -> {
-            new AlertDialog.Builder(context)
-                    .setTitle("Status updated")
-                    .setMessage(popupMessage)
-                    .setPositiveButton("OK", null)
-                    .show();
+                        removeFromList(doc.getId());
+                    }
 
+                    @Override
+                    public void onFailure(@NonNull Call<StatusResponse> call, @NonNull Throwable t) {
+                        if (isContextGone()) return;
+                        Log.w(TAG, "updateStatus unreachable", t);
+                        setLoading(holder, false);
+                        Toast.makeText(context,
+                                "Cannot reach the server. The first request can take up to a minute. Please try again.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    /** Disables the button while the request runs (the first call can take up to 60 s). */
+    private void setLoading(QueueViewHolder holder, boolean loading) {
+        if (loading) {
+            holder.btnStatus.setEnabled(false);
+            holder.btnStatus.setText("Updating...");
+        } else {
             int position = holder.getAdapterPosition();
-            if (position != RecyclerView.NO_POSITION && position < bookingList.size()) {
-                bookingList.remove(position);
-                notifyItemRemoved(position);
+            if (position != RecyclerView.NO_POSITION) {
+                notifyItemChanged(position); // re-binds the original button text and colour
             }
-        }).addOnFailureListener(e ->
-                Toast.makeText(context, "Failed to save to donation: " + e.getMessage(), Toast.LENGTH_LONG).show());
+        }
+    }
+
+    /** Removes the booking by id, so the right row goes even if the list changed meanwhile. */
+    private void removeFromList(String bookingId) {
+        for (int i = 0; i < bookingList.size(); i++) {
+            if (bookingList.get(i).getId().equals(bookingId)) {
+                bookingList.remove(i);
+                notifyItemRemoved(i);
+                return;
+            }
+        }
+    }
+
+    private void showError(ApiError err, int httpCode) {
+        String code = (err != null) ? err.error : null;
+        String msg;
+        if ("FORBIDDEN".equals(code)) {
+            msg = "This booking belongs to another centre.";
+        } else if ("BOOKING_NOT_FOUND".equals(code)) {
+            msg = "This booking no longer exists. Someone else may have closed it.";
+        } else if ("BAD_TRANSITION".equals(code)) {
+            msg = "That status change is not allowed from the current status.";
+        } else if ("BAD_STATUS".equals(code)) {
+            msg = "App error: a wrong status value was sent.";
+        } else if (err != null && err.message != null) {
+            msg = err.message;
+        } else {
+            msg = "Could not update the status (HTTP " + httpCode + ").";
+        }
+
+        new AlertDialog.Builder(context)
+                .setTitle("Update failed")
+                .setMessage(msg)
+                .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private boolean isContextGone() {
+        if (context instanceof Activity) {
+            Activity a = (Activity) context;
+            return a.isFinishing() || a.isDestroyed();
+        }
+        return false;
     }
 
     @Override
