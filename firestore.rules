@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Staff check. trim() handles role values saved with extra spaces.
+    function isStaff() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role.trim() == 'staff';
+    }
+
+    // Users collection - read allowed even when logged out (needed for
+    // forgot-password email lookup before the user is authenticated).
+    // Writes still require authentication.
+    match /users/{document=**} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // Centre info
+    match /centre/{centreId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // Bookings: read only. All writes go through the DarahKita API
+    // (Admin SDK, which skips these rules).
+    match /booking/{bookingId} {
+      allow read: if isStaff()
+        || (signedIn() && resource.data.userID == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Donations: read only. Created by the API when staff close a booking.
+    match /donation/{donationId} {
+      allow read: if isStaff()
+        || (signedIn() && resource.data.userID == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Health Screening
+    match /healthScreening/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    // Blood Stock
+    match /bloodStock/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    // Events/Broadcasts
+    match /event/{eventId} {
+      allow read, write: if signedIn();
+    }
+
+    // Notifications
+    match /notifications/{notifId} {
+      allow read, write: if signedIn();
+    }
+  }
+}
