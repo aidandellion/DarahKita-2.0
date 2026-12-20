@@ -1,6 +1,5 @@
 package com.example.darahkita.activities.staff;
 
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -8,9 +7,15 @@ import android.util.Log;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.darahkita.R;
+import com.example.darahkita.api.ApiClient;
+import com.example.darahkita.api.ApiError;
+import com.example.darahkita.api.StockRequest;
+import com.example.darahkita.api.StockResponse;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.Timestamp;
@@ -22,6 +27,15 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.HashMap;
 import java.util.Map;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Blood stock screen for staff. Reads stock live from Firestore.
+ * Changes go through the DarahKita API (PUT staff/stock), which writes the same
+ * bloodStock/{centreID}_{OMinus} doc and sends the push alert when insufficient.
+ */
 public class StockActivity extends AppCompatActivity {
 
     private static final String TAG = "StockActivity";
@@ -113,7 +127,7 @@ public class StockActivity extends AppCompatActivity {
     }
 
     /**
-     * Load semua stock status dari Firestore dengan real-time listener
+     * Load semua stock status dari Firestore dengan real-time listener (read only)
      */
     private void loadAllStockStatus() {
         if (staffCentreID == null) {
@@ -121,9 +135,8 @@ public class StockActivity extends AppCompatActivity {
             return;
         }
 
-        // Real-time listener instead of one-time .get()
         stockListener = db.collection("bloodStock")
-                .whereEqualTo("centreID", staffCentreID)  // ← Filter by staff's centre
+                .whereEqualTo("centreID", staffCentreID)
                 .addSnapshotListener((querySnapshot, e) -> {
                     if (e != null) {
                         Log.e(TAG, "Error loading stock", e);
@@ -144,7 +157,6 @@ public class StockActivity extends AppCompatActivity {
 
                             if (bloodType == null || outStock == null) continue;
 
-                            // Cari index dalam array
                             for (int i = 0; i < BLOOD_TYPES.length; i++) {
                                 if (BLOOD_TYPES[i].equals(bloodType)) {
                                     outStockState[i] = outStock;
@@ -158,13 +170,12 @@ public class StockActivity extends AppCompatActivity {
     }
 
     /**
-     * Toggle state dan save ke Firestore
+     * Toggle state dan hantar ke API
      */
     private void toggleStock(int idx) {
-        // Flip state
         outStockState[idx] = !outStockState[idx];
         updateUI(idx);
-        saveToFirestore(idx);
+        saveToApi(idx);
     }
 
     /**
@@ -193,38 +204,80 @@ public class StockActivity extends AppCompatActivity {
     }
 
     /**
-     * Save outStock ke Firestore dengan centreID
+     * Save the new state through the API (PUT staff/stock).
+     * The server finds the staff's centre from the token, so no centreID is sent.
      */
-    private void saveToFirestore(int idx) {
-        if (staffCentreID == null) {
-            Toast.makeText(this, "Centre ID not available", Toast.LENGTH_SHORT).show();
-            return;
+    private void saveToApi(int idx) {
+        String bloodType = BLOOD_TYPES[idx];
+        boolean insufficient = outStockState[idx];
+
+        // Loading state: the first call after idle can take up to 60 s
+        btnToggle[idx].setEnabled(false);
+        btnToggle[idx].setText("Saving...");
+
+        ApiClient.get().updateStock(new StockRequest(bloodType, insufficient))
+                .enqueue(new Callback<StockResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<StockResponse> call,
+                                           @NonNull Response<StockResponse> response) {
+                        if (isFinishing() || isDestroyed()) return;
+                        btnToggle[idx].setEnabled(true);
+
+                        StockResponse body = response.body();
+                        if (!response.isSuccessful() || body == null) {
+                            rollback(idx);
+                            showError(ApiError.from(response), response.code());
+                            return;
+                        }
+
+                        updateUI(idx);
+                        String msg = body.insufficient ? "Insufficient" : "Sufficient";
+                        if (body.insufficient && !body.pushed) {
+                            // Not an error: the stock was saved, only the push alert failed
+                            msg += " (saved, but the alert was not sent)";
+                        }
+                        Toast.makeText(StockActivity.this, bloodType + " → " + msg, Toast.LENGTH_SHORT).show();
+                        Log.d(TAG, "Saved via API: " + bloodType + " insufficient=" + body.insufficient
+                                + " pushed=" + body.pushed);
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<StockResponse> call, @NonNull Throwable t) {
+                        if (isFinishing() || isDestroyed()) return;
+                        Log.w(TAG, "staff/stock unreachable", t);
+                        btnToggle[idx].setEnabled(true);
+                        rollback(idx);
+                        Toast.makeText(StockActivity.this,
+                                "Cannot reach the server. The first request can take up to a minute. Please try again.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    /** Puts the button back to how it was if the save failed. */
+    private void rollback(int idx) {
+        outStockState[idx] = !outStockState[idx];
+        updateUI(idx);
+    }
+
+    private void showError(ApiError err, int httpCode) {
+        String code = (err != null) ? err.error : null;
+        String msg;
+        if ("NO_CENTRE".equals(code)) {
+            msg = "Your staff account has no centre assigned. Please contact the admin.";
+        } else if ("BAD_REQUEST".equals(code)) {
+            msg = "App error: a wrong blood type value was sent.";
+        } else if (err != null && err.message != null) {
+            msg = err.message;
+        } else {
+            msg = "Could not update the stock (HTTP " + httpCode + ").";
         }
 
-        String bloodType = BLOOD_TYPES[idx];
-        String docId = staffCentreID + "_" + bloodType.replace("+", "Plus").replace("-", "Minus");
-
-        Map<String, Object> data = new HashMap<>();
-        data.put("centreID", staffCentreID);  // ← Always use staff's centre
-        data.put("bloodType", bloodType);
-        data.put("outStock", outStockState[idx]);
-        data.put("lastUpdated", Timestamp.now());
-
-        db.collection("bloodStock")
-                .document(docId)
-                .set(data)
-                .addOnSuccessListener(unused -> {
-                    String msg = outStockState[idx] ? "Insufficient" : "Sufficient";
-                    Toast.makeText(this, bloodType + " → " + msg, Toast.LENGTH_SHORT).show();
-                    Log.d(TAG, "Saved: " + docId + " outStock=" + outStockState[idx]);
-                })
-                .addOnFailureListener(e -> {
-                    // Rollback UI kalau save gagal
-                    outStockState[idx] = !outStockState[idx];
-                    updateUI(idx);
-                    Toast.makeText(this, "Failed to save. Try again.", Toast.LENGTH_SHORT).show();
-                    Log.e(TAG, "Failed save: " + docId, e);
-                });
+        new AlertDialog.Builder(this)
+                .setTitle("Update failed")
+                .setMessage(msg)
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     /**
