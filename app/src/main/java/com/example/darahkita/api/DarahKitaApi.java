@@ -2,6 +2,7 @@ package com.example.darahkita.api;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
@@ -9,6 +10,10 @@ import retrofit2.http.Path;
 
 /** DarahKita REST API endpoints (relative to ApiClient.BASE_URL). See api/docs/API.md. */
 public interface DarahKitaApi {
+
+    /** Donor: next eligible date and whether they can donate now (endpoint 2). */
+    @GET("me/eligibility")
+    Call<MyEligibilityResponse> getMyEligibility();
 
     /** Questionnaire + 56-day rule. 200 with eligible/reasons/nextEligibleDate. */
     @POST("eligibility/check")
