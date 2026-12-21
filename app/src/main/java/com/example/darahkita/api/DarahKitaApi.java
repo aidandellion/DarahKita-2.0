@@ -15,6 +15,10 @@ public interface DarahKitaApi {
     @GET("me/eligibility")
     Call<MyEligibilityResponse> getMyEligibility();
 
+    /** Donor: GPS check-in, the server checks the distance to the centre (endpoint 5). */
+    @POST("bookings/{id}/check-in")
+    Call<CheckInResponse> checkIn(@Path("id") String bookingId, @Body CheckInRequest body);
+
     /** Questionnaire + 56-day rule. 200 with eligible/reasons/nextEligibleDate. */
     @POST("eligibility/check")
     Call<EligibilityResponse> checkEligibility(@Body EligibilityRequest request);
