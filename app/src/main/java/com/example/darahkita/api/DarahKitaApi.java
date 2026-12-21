@@ -26,4 +26,8 @@ public interface DarahKitaApi {
     /** Staff: mark a blood type sufficient or insufficient at the staff's centre (endpoint 7). */
     @PUT("staff/stock")
     Call<StockResponse> updateStock(@Body StockRequest body);
+
+    /** Donor: validate and create a booking (endpoint 4). 201 with bookingId. */
+    @POST("bookings")
+    Call<BookingResponse> createBooking(@Body BookingRequest body);
 }
