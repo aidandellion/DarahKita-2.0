@@ -13,7 +13,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.darahkita.R;
 import com.example.darahkita.adapters.CalendarDayAdapter;
 import com.example.darahkita.adapters.TimeSlotAdapter;
-import com.example.darahkita.models.Booking;
+import com.example.darahkita.api.ApiClient;
+import com.example.darahkita.api.ApiError;
+import com.example.darahkita.api.BookingRequest;
+import com.example.darahkita.api.BookingResponse;
 import com.example.darahkita.utils.BottomNavHelper;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -35,7 +38,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Date;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class SelectDateTimeActivity extends AppCompatActivity {
 
@@ -58,6 +64,8 @@ public class SelectDateTimeActivity extends AppCompatActivity {
     private String donorName = "Donor"; // LOCAL ONLY, not saved to Firestore
 
     private String donorEmail = ""; // AIMAN: for email notifications
+
+    private Call<BookingResponse> bookingCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -82,6 +90,12 @@ public class SelectDateTimeActivity extends AppCompatActivity {
         btnConfirm.setOnClickListener(v -> confirmAppointment());
 
         BottomNavHelper.setup(this, BottomNavHelper.TAB_BOOKING);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bookingCall != null) bookingCall.cancel();
+        super.onDestroy();
     }
 
     @SuppressWarnings("unchecked")
@@ -190,22 +204,77 @@ public class SelectDateTimeActivity extends AppCompatActivity {
             return;
         }
 
-        String donorId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        String dateStr = dateFormat.format(selectedDate.getTime()); // still used for email/notification/reminder text only
-        Date bookingDate = selectedDate.getTime();
+        String dateStr = dateFormat.format(selectedDate.getTime()); // API format, also used for email/notification text
+        String slot = selectedSlot;
 
-        Booking booking = new Booking(donorId, centreId, bookingDate, selectedSlot);
-
-        FirebaseFirestore.getInstance().collection("booking").add(booking)
-                .addOnSuccessListener(documentReference -> {
-                    android.util.Log.d("EMAIL", "Success block reached, email: " + donorEmail);
-                    EmailHelper.sendBookingConfirmation(donorEmail, donorName, centreName, dateStr, selectedSlot);
-                    NotificationHelper.sendBookingConfirmation(this, centreName, dateStr, selectedSlot);
-                    scheduleReminder(centreName, dateStr, selectedSlot);
+        // The server checks capacity, past dates, double booking and eligibility, then creates the booking (endpoint 4).
+        setLoading(true);
+        bookingCall = ApiClient.get().createBooking(new BookingRequest(centreId, dateStr, slot, new HashMap<>(healthScreening)));
+        bookingCall.enqueue(new Callback<BookingResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<BookingResponse> call, @NonNull Response<BookingResponse> response) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    EmailHelper.sendBookingConfirmation(donorEmail, donorName, centreName, dateStr, slot);
+                    NotificationHelper.sendBookingConfirmation(SelectDateTimeActivity.this, centreName, dateStr, slot);
+                    scheduleReminder(centreName, dateStr, slot); // removed in task 7, after the server reminder is verified
                     showSuccessDialog();
-                })
-                .addOnFailureListener(e -> showQuickMessage("Failed to confirm booking: " + e.getMessage()));
+                } else {
+                    showBookingError(ApiError.from(response), response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<BookingResponse> call, @NonNull Throwable t) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                android.util.Log.w("Booking", "POST bookings unreachable", t);
+                setLoading(false);
+                showQuickMessage("Can't reach the server. Check your internet and try again. "
+                        + "The first booking can take up to a minute while the server wakes up.");
+            }
+        });
+    }
+
+    private void setLoading(boolean loading) {
+        btnConfirm.setEnabled(!loading);
+        btnConfirm.setText(loading ? "Booking..." : "Confirm Appointment");
+    }
+
+    private void showBookingError(ApiError err, int httpCode) {
+        String code = err != null && err.error != null ? err.error : "";
+        String serverMsg = err != null && err.message != null ? err.message : "";
+        String msg;
+        switch (code) {
+            case "SLOT_FULL":
+                msg = "This slot is full. Please pick another time.";
+                break;
+            case "ACTIVE_BOOKING_EXISTS":
+                msg = "You already have an upcoming booking.";
+                break;
+            case "NOT_ELIGIBLE_YET":
+                msg = "You can't book this date yet. " + serverMsg;
+                break;
+            case "PAST_DATE":
+                msg = "That date has passed. Please pick another date.";
+                break;
+            case "NOT_ELIGIBLE":
+                StringBuilder sb = new StringBuilder("You're not eligible to donate right now:\n");
+                if (err.reasons != null) for (String r : err.reasons) sb.append("\n• ").append(r);
+                msg = sb.toString();
+                break;
+            case "CENTRE_NOT_FOUND":
+                msg = "This centre isn't available. Please pick another centre.";
+                break;
+            case "BAD_REQUEST":
+                msg = "Something went wrong with the booking request. Please try again.";
+                android.util.Log.e("Booking", "BAD_REQUEST: " + serverMsg);
+                break;
+            default:
+                msg = "Booking failed (HTTP " + httpCode + "). Please try again.";
+        }
+        showQuickMessage(msg);
     }
 
     private void scheduleReminder(String centreName, String dateStr, String time) {
