@@ -100,8 +100,7 @@ public class DonorDashboardActivity extends AppCompatActivity {
         if (uid == null) return;
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
                 .addOnSuccessListener(doc -> {
-                    String name = doc.getString("name");
-                    if (name == null || name.isEmpty()) name = doc.getString("fullName");
+                    String name = doc.getString("fullName");
                     tvWelcome.setText(name != null && !name.isEmpty() ? name : "Donor");
 
                     String bloodType = doc.getString("bloodType");

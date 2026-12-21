@@ -197,7 +197,7 @@ public class SearchActivity extends AppCompatActivity {
             sb.append("🕒 UPCOMING / PENDING BOOKINGS\n");
             sb.append("──────────────────────\n");
             for (QueryDocumentSnapshot doc : bookingSnapshots) {
-                Timestamp ts = doc.getTimestamp("date"); // adjust field name if different
+                Timestamp ts = doc.getTimestamp("bookingDate"); // adjust field name if different
                 String dateStr = ts != null ? sdf.format(ts.toDate()) : "N/A";
                 String status = doc.getString("status");
                 String centreID = doc.getString("centreID");
