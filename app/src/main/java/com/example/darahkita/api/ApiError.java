@@ -11,6 +11,8 @@ public class ApiError {
     public String error;
     public String message;
     public List<String> reasons;
+    /** Only for 403 NOT_AT_CENTRE (check-in): how far the donor is from the centre. */
+    public Double distanceMetres;
 
     /** Reads the error body of a failed response. Returns null if it can't be read. */
     public static ApiError from(Response<?> response) {
