@@ -93,14 +93,11 @@ public class ProfileActivity extends AppCompatActivity {
     private void populateFields(DocumentSnapshot doc) {
         if (doc == null || !doc.exists()) return;
 
-        String fullName = doc.getString("name");
-        if (TextUtils.isEmpty(fullName)) fullName = doc.getString("fullName");
+        String fullName = doc.getString("fullName");
 
-        String icNumber = doc.getString("ic");
-        if (TextUtils.isEmpty(icNumber)) icNumber = doc.getString("icNumber");
+        String icNumber = doc.getString("icNumber");
 
-        String phone = doc.getString("phone");
-        if (TextUtils.isEmpty(phone)) phone = doc.getString("phoneNumber");
+        String phone = doc.getString("phoneNumber");
         String address = doc.getString("address");
         String email = doc.getString("email");
         String gender = doc.getString("gender");
