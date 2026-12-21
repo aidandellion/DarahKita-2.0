@@ -109,8 +109,6 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
                     if ("staff".equals(role.trim())) {
-                        com.example.darahkita.activities.staff.DummyDataSeeder.seedBloodStock(this);
-                        com.example.darahkita.activities.staff.DummyDataSeeder.seedTodayQueue(this);
 
                         Intent intent = new Intent(this, com.example.darahkita.activities.staff.StaffDashboardActivity.class);
                         intent.putExtra("userName", name);
