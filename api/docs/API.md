@@ -44,11 +44,20 @@ try { <your Invoke-RestMethod call> } catch { $_.Exception.Response.StatusCode.v
 ```
 
 ### Who uses what
-- **A (Aida, API, host and contract):** the API, Render, this contract, the scheduler, endpoints 1–5, unit tests and the eligibility screen. Done. Still open: add `booking.reminderSent` to the ERD.
+- **A (Aida, API, host and contract):** the API, Render, this contract, the scheduler, endpoints 1–5, unit tests, the eligibility screen and the ERD ([ERD.md](ERD.md)). Done. Still open: Render access for Shaza's EmailJS setup, agree the check-in radius, remove the login seeder, review and merge PRs in order (Firestore rules last). Guide: [PERSON_A_GUIDE.md](PERSON_A_GUIDE.md)
 - **B (Aiman, donor app):** donor screens to endpoints 2, 4 and 5, delete the old donor-side writes, remove the app's reminder alarm. The eligibility screen is already refactored, so follow the same pattern (`app/.../api/` package: `ApiClient`, `AuthInterceptor`, `DarahKitaApi`). Guide: [PERSON_B_GUIDE.md](PERSON_B_GUIDE.md)
 - **C (Shaza, staff app, jobs and security):** staff screens to endpoints 6–7, delete the old staff-side writes, optional `centre_<centreID>` topic, EmailJS server-side variables on Render, verify endpoint 8 sends real emails, Firestore rules so the app can't write `booking` or `donation`. Guide: [PERSON_C_GUIDE.md](PERSON_C_GUIDE.md)
 - **D (Lyana, report):** Postman collection from this contract, verify endpoint 9 and the report sections. Guide: [PERSON_D_GUIDE.md](PERSON_D_GUIDE.md)
 - **Together:** testing and screenshots. Donor: Aida & Aiman. Staff: Lyana & Shaza.
+
+### Progress (21 Dec 2026)
+| Who | Done | Left |
+|---|---|---|
+| A (Aida) | API, hosting, scheduler, contract, eligibility screen, ERD | See [PERSON_A_GUIDE.md](PERSON_A_GUIDE.md) |
+| B (Aiman) | Next eligible date from endpoint 2 (PR #8) | Booking via endpoint 4 (PR #9 open), check-in via endpoint 5, remove the reminder alarm, remove old donor-side writes |
+| C (Shaza) | Staff status (PR #5) and stock toggle (PR #7) | Remove the last direct writes (`StockActivity` cleanup), EmailJS on Render, verify the reminder email, Firestore rules (branch `feature/firestore-rules`, no PR yet, merge last) |
+| D (Lyana) | No work in the repo yet | Postman collection, verify endpoint 9, report sections |
+| Together | | Donor and staff testing with screenshots |
 
 ### Verified live (20 Nov 2026)
 Eligibility check, booking creation (including double-booking 409), check-in (`NOT_AT_CENTRE` and success), staff status, staff stock, and the scheduler workflow. Not yet verified live: the reminder email (EmailJS is not configured on the server yet).
