@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -17,6 +18,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import com.example.darahkita.R;
+import com.example.darahkita.api.ApiClient;
+import com.example.darahkita.api.MyEligibilityResponse;
 import com.example.darahkita.models.Booking;
 import com.example.darahkita.models.Centre;
 import com.example.darahkita.utils.BottomNavHelper;
@@ -27,12 +30,17 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
-import java.util.Calendar;
-import java.util.Date;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class BookingHubActivity extends AppCompatActivity {
 
-    private static final int RECOVERY_DAYS = 56;
+    private static final String TAG = "BookingHub";
     private static final int CHECK_IN_LOCATION_REQUEST = 200;
     private static final float CHECK_IN_RADIUS_METRES = 200f;
 
@@ -44,6 +52,9 @@ public class BookingHubActivity extends AppCompatActivity {
     private TextView tvCheckInStatus;
 
     private Location cachedLocation;
+
+    private Call<MyEligibilityResponse> eligibilityCall;
+    private AlertDialog loadingDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +71,13 @@ public class BookingHubActivity extends AppCompatActivity {
         cardCheckIn.setOnClickListener(v -> handleCheckIn());
 
         BottomNavHelper.setup(this, BottomNavHelper.TAB_BOOKING);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (eligibilityCall != null) eligibilityCall.cancel();
+        hideLoading();
+        super.onDestroy();
     }
 
     @Override
@@ -305,57 +323,88 @@ public class BookingHubActivity extends AppCompatActivity {
             return;
         }
 
+        // Reading the donor's own bookings is still allowed. Active = Upcoming / Pending / Eligible (API.md "Data rules").
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         FirebaseFirestore.getInstance().collection("booking")
                 .whereEqualTo("userID", uid)
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
-                    Date latestCompletedDate = null;
-                    boolean hasUpcomingBooking = false;
-
                     for (QueryDocumentSnapshot doc : querySnapshot) {
                         Booking booking = doc.toObject(Booking.class);
-                        if (booking == null) continue;
-
-                        if ("Upcoming".equals(booking.getStatus())) hasUpcomingBooking = true;
-
-                        if ("Completed".equals(booking.getStatus())) {
-                            if (latestCompletedDate == null ||
-                                    booking.getBookingDate().after(latestCompletedDate)) {
-                                latestCompletedDate = booking.getBookingDate();
-                            }
+                        if (booking != null && isActive(booking.getStatus())) {
+                            showAlreadyHasUpcomingDialog();
+                            return;
                         }
                     }
-
-                    if (hasUpcomingBooking) { showAlreadyHasUpcomingDialog(); return; }
-                    if (latestCompletedDate == null) { proceedToScreening(); return; }
-                    evaluateRecoveryWindow(latestCompletedDate);
+                    fetchEligibilityFromApi();
                 })
-                .addOnFailureListener(e -> proceedToScreening());
+                .addOnFailureListener(e -> fetchEligibilityFromApi());
     }
 
-    private void evaluateRecoveryWindow(Date lastDonation) {
-        Calendar nextEligible = Calendar.getInstance();
-        nextEligible.setTime(lastDonation);
-        nextEligible.add(Calendar.DATE, RECOVERY_DAYS);
-        zeroOutTime(nextEligible);
+    private boolean isActive(String status) {
+        return "Upcoming".equals(status) || "Pending".equals(status) || "Eligible".equals(status);
+    }
 
-        Calendar today = Calendar.getInstance();
-        zeroOutTime(today);
+    /** The 56-day rule now lives on the server: GET me/eligibility (endpoint 2). */
+    private void fetchEligibilityFromApi() {
+        if (eligibilityCall != null) eligibilityCall.cancel();
+        showLoading();
+        eligibilityCall = ApiClient.get().getMyEligibility();
+        eligibilityCall.enqueue(new Callback<MyEligibilityResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<MyEligibilityResponse> call, @NonNull Response<MyEligibilityResponse> response) {
+                if (isFinishing() || isDestroyed()) return;
+                hideLoading();
+                MyEligibilityResponse body = response.body();
+                if (!response.isSuccessful() || body == null) {
+                    // The screening (endpoint 3) and booking (endpoint 4) check the 56-day rule again on the server,
+                    // so letting the donor continue here is safe.
+                    Log.w(TAG, "me/eligibility failed: HTTP " + response.code());
+                    proceedToScreening();
+                    return;
+                }
+                if (body.eligibleNow) {
+                    proceedToScreening();
+                } else {
+                    showNotEligibleYetDialog(formatDate(body.nextEligibleDate));
+                }
+            }
 
-        if (today.before(nextEligible)) {
-            java.text.SimpleDateFormat display = new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.US);
-            showNotEligibleYetDialog(display.format(nextEligible.getTime()));
-        } else {
-            proceedToScreening();
+            @Override
+            public void onFailure(@NonNull Call<MyEligibilityResponse> call, @NonNull Throwable t) {
+                if (call.isCanceled() || isFinishing() || isDestroyed()) return;
+                Log.w(TAG, "me/eligibility unreachable", t);
+                hideLoading();
+                proceedToScreening();
+            }
+        });
+    }
+
+    private void showLoading() {
+        if (loadingDialog == null) {
+            loadingDialog = new AlertDialog.Builder(this)
+                    .setTitle("Checking eligibility...")
+                    .setMessage("This can take up to a minute the first time.")
+                    .setCancelable(false)
+                    .create();
         }
+        loadingDialog.show();
     }
 
-    private void zeroOutTime(Calendar cal) {
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
+    private void hideLoading() {
+        if (loadingDialog != null && loadingDialog.isShowing()) loadingDialog.dismiss();
+    }
+
+    /** "2027-01-15" -> "15 January 2027". Falls back to the raw string. */
+    private String formatDate(String iso) {
+        if (iso == null) return "a later date";
+        try {
+            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            SimpleDateFormat out = new SimpleDateFormat("d MMMM yyyy", Locale.US);
+            return out.format(in.parse(iso));
+        } catch (ParseException e) {
+            return iso;
+        }
     }
 
     private void showNotEligibleYetDialog(String nextEligibleDate) {
