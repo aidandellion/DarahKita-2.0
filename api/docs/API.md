@@ -44,9 +44,11 @@ try { <your Invoke-RestMethod call> } catch { $_.Exception.Response.StatusCode.v
 ```
 
 ### Who uses what
-- **B (app):** endpoints 2–7. The eligibility screen is already refactored on branch `feature/api-eligibility`, so follow the same pattern (`app/.../api/` package: `ApiClient`, `AuthInterceptor`, `DarahKitaApi`).
-- **C (staff, jobs, security):** endpoints 6–9, EmailJS server-side variables on Render, and the Firestore security rules.
-- **D (testing, report):** Postman collection from this contract and the report diagrams.
+- **A (Aida, API, host and contract):** the API, Render, this contract, the scheduler, endpoints 1–5, unit tests and the eligibility screen. Done. Still open: add `booking.reminderSent` to the ERD.
+- **B (Aiman, donor app):** donor screens to endpoints 2, 4 and 5, delete the old donor-side writes, remove the app's reminder alarm. The eligibility screen is already refactored, so follow the same pattern (`app/.../api/` package: `ApiClient`, `AuthInterceptor`, `DarahKitaApi`). Guide: [PERSON_B_GUIDE.md](PERSON_B_GUIDE.md)
+- **C (Shaza, staff app, jobs and security):** staff screens to endpoints 6–7, delete the old staff-side writes, optional `centre_<centreID>` topic, EmailJS server-side variables on Render, verify endpoint 8 sends real emails, Firestore rules so the app can't write `booking` or `donation`. Guide: [PERSON_C_GUIDE.md](PERSON_C_GUIDE.md)
+- **D (Lyana, report):** Postman collection from this contract, verify endpoint 9 and the report sections. Guide: [PERSON_D_GUIDE.md](PERSON_D_GUIDE.md)
+- **Together:** testing and screenshots. Donor: Aida & Aiman. Staff: Lyana & Shaza.
 
 ### Verified live (20 Nov 2026)
 Eligibility check, booking creation (including double-booking 409), check-in (`NOT_AT_CENTRE` and success), staff status, staff stock, and the scheduler workflow. Not yet verified live: the reminder email (EmailJS is not configured on the server yet).
