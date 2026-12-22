@@ -46,4 +46,5 @@
     <color name="staff_ui_pink">#FCE4E4</color>
     <color name="staff_ui_pink_text">#B71C1C</color>
     <color name="staff_ui_divider">#F0DEDE</color>
+    <color name="staff_ui_field_border">#E5CFCF</color>
 </resources>

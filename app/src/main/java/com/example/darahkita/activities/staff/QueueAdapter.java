@@ -76,19 +76,22 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
         String timeslot = doc.getString("timeslot");
         holder.tvTimeslot.setText(timeslot != null ? timeslot : "-");
 
+        holder.divider.setVisibility(position == 0 ? View.GONE : View.VISIBLE);
         holder.btnStatus.setEnabled(true);
 
         if (status.equalsIgnoreCase("Eligible")) {
             // Donor already passed eligibility check -> staff can now mark donation complete
             holder.btnStatus.setText("Complete");
-            holder.btnStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2E9E6D")));
+            holder.btnStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#2E7D32")));
+            holder.btnStatus.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#2E7D32")));
             holder.btnStatus.setTextColor(Color.WHITE);
             holder.btnStatus.setOnClickListener(v -> confirmCompleted(doc, holder));
         } else {
             // Default / Pending state -> staff decides eligibility
             holder.btnStatus.setText("Update");
             holder.btnStatus.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
-            holder.btnStatus.setTextColor(Color.parseColor("#D81B60"));
+            holder.btnStatus.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#C62828")));
+            holder.btnStatus.setTextColor(Color.parseColor("#C62828"));
             holder.btnStatus.setOnClickListener(v -> showStatusOptions(doc, holder));
         }
     }
@@ -243,6 +246,7 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
 
     public static class QueueViewHolder extends RecyclerView.ViewHolder {
         TextView tvDonorName, tvBlood, tvStatus, tvInitial, tvTimeslot;
+        View divider;
         MaterialButton btnStatus;
 
         public QueueViewHolder(@NonNull View itemView) {
@@ -252,6 +256,7 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.QueueViewHol
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvInitial = itemView.findViewById(R.id.tvInitial);
             tvTimeslot = itemView.findViewById(R.id.tvTimeslot);
+            divider = itemView.findViewById(R.id.divider);
             btnStatus = itemView.findViewById(R.id.btnStatus);
         }
     }

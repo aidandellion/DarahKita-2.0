@@ -1,103 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp">
+    android:orientation="vertical">
+
+    <!-- Line between rows, hidden on the first row by QueueAdapter -->
+    <View
+        android:id="@+id/divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/staff_ui_divider" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
 
-        <!-- Booking timeslot chip, top-right corner -->
         <TextView
-            android:id="@+id/tvTimeslot"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/bg_time_chip"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:text="10:00 AM"
-            android:textColor="#D81B60"
-            android:textSize="11sp"
-            android:textStyle="bold"/>
+            android:id="@+id/tvInitial"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_staff_blood_circle"
+            android:gravity="center"
+            android:text="M"
+            android:textColor="@color/staff_ui_pink_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/bg_avatar_circle">
-                <TextView
-                    android:id="@+id/tvInitial"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="M"
-                    android:textColor="#D81B60"
-                    android:textStyle="bold" />
-            </FrameLayout>
+            <TextView
+                android:id="@+id/tvDonorName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nama Penderma"
+                android:textColor="@color/staff_ui_text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvDonorName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Nama Penderma"
-                    android:textStyle="bold"
-                    android:textSize="16sp" />
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvBlood"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="O+"
-                    android:textSize="12sp" />
+                    android:textColor="@color/staff_ui_text_secondary"
+                    android:textSize="13sp" />
 
                 <TextView
-                    android:id="@+id/tvStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="PENDING"
-                    android:textSize="12sp"
-                    android:textColor="#D81B60" />
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:text="·"
+                    android:textColor="@color/staff_ui_text_secondary"
+                    android:textSize="13sp" />
 
+                <TextView
+                    android:id="@+id/tvTimeslot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="10:00 AM"
+                    android:textColor="@color/staff_ui_text_secondary"
+                    android:textSize="13sp" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnStatus"
+            <TextView
+                android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Update"
+                android:text="PENDING"
+                android:textColor="@color/staff_ui_pink_text"
                 android:textSize="12sp"
-                android:textAllCaps="false"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:paddingHorizontal="18dp"
-                app:cornerRadius="20dp"
-                app:strokeColor="#D81B60"
-                app:strokeWidth="1.5dp"
-                android:textColor="#D81B60"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
-
+                android:textStyle="bold" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStatus"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Update"
+            android:textAllCaps="false"
+            android:textColor="@color/staff_ui_red"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:cornerRadius="22dp"
+            app:strokeColor="@color/staff_ui_red"
+            app:strokeWidth="1dp" />
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</LinearLayout>
