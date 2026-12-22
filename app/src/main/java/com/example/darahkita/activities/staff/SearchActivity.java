@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -19,7 +20,9 @@ import java.util.Map;
 import java.util.HashMap;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -184,64 +187,78 @@ public class SearchActivity extends AppCompatActivity {
                                    com.google.firebase.firestore.QuerySnapshot donationSnapshots,
                                    Map<String, String> centreNameMap) {
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        StringBuilder sb = new StringBuilder();
-        sb.append("IC: ").append(ic != null ? ic : "N/A").append("\n");
-        sb.append("Phone: ").append(phone != null ? phone : "N/A").append("\n\n");
-
-        boolean hasRecords = false;
+        View view = getLayoutInflater().inflate(R.layout.dialog_staff_history, null);
+        ((TextView) view.findViewById(R.id.tvHistoryTitle)).setText("History: " + donorName);
+        ((TextView) view.findViewById(R.id.tvHistoryIC)).setText("IC: " + (ic != null ? ic : "N/A"));
+        ((TextView) view.findViewById(R.id.tvHistoryPhone)).setText("Phone: " + (phone != null ? phone : "N/A"));
+        LinearLayout list = view.findViewById(R.id.llHistoryList);
 
         // Booking records (Pending/Eligible - not yet finalized)
         if (!bookingSnapshots.isEmpty()) {
-            hasRecords = true;
-            sb.append("🕒 UPCOMING / PENDING BOOKINGS\n");
-            sb.append("──────────────────────\n");
+            addHistoryHeading(list, "UPCOMING / PENDING BOOKINGS");
             for (QueryDocumentSnapshot doc : bookingSnapshots) {
-                Timestamp ts = doc.getTimestamp("bookingDate"); // adjust field name if different
-                String dateStr = ts != null ? sdf.format(ts.toDate()) : "N/A";
-                String status = doc.getString("status");
-                String centreID = doc.getString("centreID");
-                String centreName = centreNameMap.getOrDefault(centreID, centreID);
-                String timeslot = doc.getString("timeslot");
-
-                sb.append("📅 ").append(dateStr).append("\n");
-                sb.append("🕐 ").append(timeslot != null ? timeslot : "-").append("\n");
-                sb.append("🏥 ").append(centreName).append("\n");
-                sb.append("📌 Status: ").append(status != null ? status : "-").append("\n\n");
+                addHistoryRow(list, doc, "bookingDate", centreNameMap, false);
             }
         }
 
         // Donation records (Completed/Absent/Ineligible)
         if (!donationSnapshots.isEmpty()) {
-            hasRecords = true;
-            sb.append("✅ PAST DONATIONS\n");
-            sb.append("──────────────────────\n");
+            addHistoryHeading(list, "PAST DONATIONS");
             for (QueryDocumentSnapshot doc : donationSnapshots) {
-                Timestamp ts = doc.getTimestamp("recordedAt");
-                String dateStr = ts != null ? sdf.format(ts.toDate()) : "N/A";
-                String status = doc.getString("status");
-                String centreID = doc.getString("centreID");
-                String centreName = centreNameMap.getOrDefault(centreID, centreID);
-                String bloodType = doc.getString("bloodType");
-                String timeslot = doc.getString("timeslot");
-
-                sb.append("📅 ").append(dateStr).append("\n");
-                sb.append("🕐 ").append(timeslot != null ? timeslot : "-").append("\n");
-                sb.append("🏥 ").append(centreName).append("\n");
-                sb.append("🩸 ").append(bloodType != null ? bloodType : "N/A").append("\n");
-                sb.append("📌 Status: ").append(status != null ? status : "-").append("\n\n");
+                addHistoryRow(list, doc, "recordedAt", centreNameMap, true);
             }
         }
 
-        if (!hasRecords) {
-            sb.append("No appointment history found.");
+        if (list.getChildCount() == 0) {
+            addHistoryHeading(list, "No appointment history found.");
         }
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("History: " + donorName)
-                .setMessage(sb.toString())
-                .setPositiveButton("Close", null)
-                .show();
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setBackground(ContextCompat.getDrawable(this, R.drawable.bg_staff_dialog))
+                .setView(view)
+                .create();
+        view.findViewById(R.id.btnCloseHistory).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private void addHistoryHeading(LinearLayout list, String text) {
+        TextView heading = (TextView) getLayoutInflater().inflate(R.layout.item_staff_history_heading, list, false);
+        heading.setText(text);
+        list.addView(heading);
+    }
+
+    /** Adds one booking or donation to the history list. Bookings have no blood type, so that line is hidden. */
+    private void addHistoryRow(LinearLayout list, QueryDocumentSnapshot doc, String dateField,
+                               Map<String, String> centreNameMap, boolean showBloodType) {
+        Timestamp ts = doc.getTimestamp(dateField);
+        String timeslot = doc.getString("timeslot");
+        String centreID = doc.getString("centreID");
+        String bloodType = doc.getString("bloodType");
+        String status = doc.getString("status");
+
+        View row = getLayoutInflater().inflate(R.layout.item_staff_history, list, false);
+        ((TextView) row.findViewById(R.id.tvHistoryDate)).setText(ts != null
+                ? new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(ts.toDate()) : "N/A");
+        ((TextView) row.findViewById(R.id.tvHistoryTime)).setText("Time: " + (timeslot != null ? timeslot : "-"));
+        ((TextView) row.findViewById(R.id.tvHistoryCentre)).setText("Centre: " + centreNameMap.getOrDefault(centreID, centreID));
+        TextView tvBlood = row.findViewById(R.id.tvHistoryBlood);
+        tvBlood.setText("Blood type: " + (bloodType != null ? bloodType : "N/A"));
+        tvBlood.setVisibility(showBloodType ? View.VISIBLE : View.GONE);
+
+        // Badge: green = Completed, red = Absent / Ineligible, yellow = still active
+        int bg = R.color.staff_ui_warning_bg, fg = R.color.staff_ui_warning_text;
+        if ("Completed".equals(status)) {
+            bg = R.color.staff_ui_green_bg;
+            fg = R.color.staff_ui_green_text;
+        } else if ("Absent".equals(status) || "Ineligible".equals(status)) {
+            bg = R.color.staff_ui_pink;
+            fg = R.color.staff_ui_pink_text;
+        }
+        TextView tvStatus = row.findViewById(R.id.tvHistoryStatus);
+        tvStatus.setText(status != null ? status : "-");
+        tvStatus.setTextColor(ContextCompat.getColor(this, fg));
+        tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(this, bg));
+        list.addView(row);
     }
 
     private void fetchAndShowBookingDetail(StringBuilder historyBuilder, String dateStr, String timeslot, String status, String centreID, String type) {
