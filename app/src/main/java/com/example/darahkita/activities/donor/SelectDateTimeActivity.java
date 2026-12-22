@@ -22,12 +22,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import com.example.darahkita.utils.NotificationHelper;
-import android.app.AlarmManager;
-import android.app.PendingIntent;
-import android.content.Context;
 import java.util.Date;
-import com.example.darahkita.utils.ReminderReceiver;
-import android.os.Build;
 import com.example.darahkita.utils.EmailHelper;
 
 import java.text.SimpleDateFormat;
@@ -219,7 +214,6 @@ public class SelectDateTimeActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     EmailHelper.sendBookingConfirmation(donorEmail, donorName, centreName, dateStr, slot);
                     NotificationHelper.sendBookingConfirmation(SelectDateTimeActivity.this, centreName, dateStr, slot);
-                    scheduleReminder(centreName, dateStr, slot); // removed in task 7, after the server reminder is verified
                     showSuccessDialog();
                 } else {
                     showBookingError(ApiError.from(response), response.code());
@@ -275,45 +269,6 @@ public class SelectDateTimeActivity extends AppCompatActivity {
                 msg = "Booking failed (HTTP " + httpCode + "). Please try again.";
         }
         showQuickMessage(msg);
-    }
-
-    private void scheduleReminder(String centreName, String dateStr, String time) {
-        try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US);
-            Date appointmentDate = sdf.parse(dateStr + " " + time);
-            if (appointmentDate == null) return;
-
-            Calendar reminderTime = Calendar.getInstance();
-            reminderTime.setTime(appointmentDate);
-            reminderTime.add(Calendar.DAY_OF_YEAR, -1);
-
-            if (reminderTime.getTimeInMillis() <= System.currentTimeMillis()) return;
-
-            Intent intent = new Intent(this, ReminderReceiver.class);
-            intent.putExtra("centreName", centreName);
-            intent.putExtra("time", time);
-            intent.putExtra("date", dateStr);
-            intent.putExtra("email", donorEmail);
-            intent.putExtra("name", donorName);
-
-            PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-            android.util.Log.d("REMINDER", "Scheduled for: " + reminderTime.getTime().toString());
-            android.util.Log.d("REMINDER", "Current time: " + new java.util.Date().toString());
-
-            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                android.util.Log.d("REMINDER", "canScheduleExact: " + alarmManager.canScheduleExactAlarms());
-                if (alarmManager.canScheduleExactAlarms()) {
-                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, reminderTime.getTimeInMillis(), pendingIntent);
-                }
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, reminderTime.getTimeInMillis(), pendingIntent);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     private void showSuccessDialog() {
