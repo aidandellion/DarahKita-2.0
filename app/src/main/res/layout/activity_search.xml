@@ -3,43 +3,54 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="@color/staff_ui_bg">
 
+    <!-- fitsSystemWindows keeps the title below the status bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNavigation"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:fitsSystemWindows="true"
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="12dp"
             android:text="Search Donor"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#111111"
-            android:layout_marginBottom="24dp"/>
+            android:textColor="@color/staff_ui_text"
+            android:textSize="28sp"
+            android:textStyle="bold"/>
 
         <EditText
             android:id="@+id/etSearchDonor"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Type donor name..."
-            android:padding="16dp"
-            android:background="@drawable/bg_input_field"
-            android:drawableLeft="@android:drawable/ic_menu_search"
-            android:drawablePadding="12dp"
-            android:layout_marginBottom="16dp"
-            android:textSize="16sp"/>
+            android:layout_height="52dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_staff_search"
+            android:hint="Type donor name"
+            android:imeOptions="actionDone"
+            android:inputType="textPersonName"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textColor="@color/staff_ui_text"
+            android:textColorHint="@color/staff_ui_text_secondary"
+            android:textSize="15sp"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvSearchResult"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scrollbars="vertical"
             android:clipToPadding="false"
-            android:paddingBottom="16dp"/>
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="8dp"
+            android:scrollbars="vertical"/>
 
     </LinearLayout>
 
