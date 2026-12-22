@@ -44,7 +44,7 @@ public class StaffDashboardActivity extends AppCompatActivity {
     private String centreName;
 
     private TextView tvTodayDonors;
-    private TextView tvCurrentlyProcessing, tvWaitingRoom;
+    private TextView tvPending, tvWaiting, tvInProgress;
     private TextView tvCentreName;  // Show centre name
     private CardView cardBloodAnnouncement;
     private TextView tvBloodAnnouncementText;
@@ -108,8 +108,9 @@ public class StaffDashboardActivity extends AppCompatActivity {
 
     private void initViews() {
         tvTodayDonors         = findViewById(R.id.tvTodayDonors);
-        tvCurrentlyProcessing = findViewById(R.id.tvCurrentlyProcessing);
-        tvWaitingRoom         = findViewById(R.id.tvWaitingRoom);
+        tvPending             = findViewById(R.id.tvPending);
+        tvWaiting             = findViewById(R.id.tvWaiting);
+        tvInProgress          = findViewById(R.id.tvInProgress);
         tvCentreName          = findViewById(R.id.tvCentreName);  // Add this
         cardBloodAnnouncement = findViewById(R.id.cardBloodAnnouncement);
         tvBloodAnnouncementText = findViewById(R.id.tvBloodAnnouncementText);
@@ -143,8 +144,9 @@ public class StaffDashboardActivity extends AppCompatActivity {
                     if (e != null || snapshots == null) return;
 
                     int totalToday = 0;
-                    int processing = 0;
-                    int waiting    = 0;
+                    int pending    = 0; // booked, not checked in yet
+                    int waiting    = 0; // checked in, not screened yet
+                    int inProgress = 0; // marked Eligible, donation not completed
 
                     for (QueryDocumentSnapshot doc : snapshots) {
                         totalToday++;
@@ -152,18 +154,20 @@ public class StaffDashboardActivity extends AppCompatActivity {
                         Boolean checkedIn = doc.getBoolean("checkedIn");
                         String status = doc.getString("status");
 
-                        if (!Boolean.TRUE.equals(checkedIn)) continue;
-
-                        if ("Pending".equals(status)) {
-                            processing++;
-                        } else if ("Eligible".equals(status)) {
+                        // Check-in does not change the status (it stays "Upcoming"), so use checkedIn
+                        if (status != null && "Eligible".equalsIgnoreCase(status.trim())) {
+                            inProgress++;
+                        } else if (Boolean.TRUE.equals(checkedIn)) {
                             waiting++;
+                        } else {
+                            pending++;
                         }
                     }
 
                     tvTodayDonors.setText(String.valueOf(totalToday));
-                    tvCurrentlyProcessing.setText(String.valueOf(processing));
-                    tvWaitingRoom.setText(String.valueOf(waiting));
+                    tvPending.setText(String.valueOf(pending));
+                    tvWaiting.setText(String.valueOf(waiting));
+                    tvInProgress.setText(String.valueOf(inProgress));
                 });
     }
 

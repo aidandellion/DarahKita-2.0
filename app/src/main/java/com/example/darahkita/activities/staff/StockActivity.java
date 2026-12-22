@@ -154,11 +154,13 @@ public class StockActivity extends AppCompatActivity {
                             for (int i = 0; i < BLOOD_TYPES.length; i++) {
                                 if (BLOOD_TYPES[i].equals(bloodType)) {
                                     outStockState[i] = outStock;
-                                    updateUI(i);
                                     break;
                                 }
                             }
                         }
+
+                        // Update every row, including blood types with no record yet (shown as sufficient)
+                        for (int i = 0; i < BLOOD_TYPES.length; i++) updateUI(i);
                     }
                 });
     }
