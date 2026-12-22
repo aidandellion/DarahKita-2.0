@@ -23,6 +23,8 @@ import androidx.core.content.ContextCompat;
 
 import com.example.darahkita.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
@@ -63,6 +65,7 @@ public class StaffDashboardActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.ThemeOverlay_DarahKita_Staff, true); // red popups
         setContentView(R.layout.activity_staff_dashboard);
 
         db = FirebaseFirestore.getInstance();
@@ -320,40 +323,36 @@ public class StaffDashboardActivity extends AppCompatActivity {
 
         etEventDate.setOnClickListener(v -> showDatePicker(etEventDate));
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Broadcast New Event")
-                .setView(dialogView)
-                .setPositiveButton("Broadcast", null)
-                .setNegativeButton("Cancel", null)
-                .create();
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        dialog.setContentView(dialogView);
+        dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
 
-        dialog.setOnShowListener(dialogInterface -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String name = etEventName.getText().toString().trim();
-                String desc = etDescription.getText().toString().trim();
-                String date = etEventDate.getText().toString().trim();
+        dialogView.findViewById(R.id.btnBroadcastCancel).setOnClickListener(v -> dialog.dismiss());
+        dialogView.findViewById(R.id.btnBroadcastSend).setOnClickListener(v -> {
+            String name = etEventName.getText().toString().trim();
+            String desc = etDescription.getText().toString().trim();
+            String date = etEventDate.getText().toString().trim();
 
-                if (name.isEmpty()) {
-                    etEventName.setError("Event name is required");
-                    etEventName.requestFocus();
-                    return;
-                }
-                if (desc.isEmpty()) {
-                    etDescription.setError("Description is required");
-                    etDescription.requestFocus();
-                    return;
-                }
-                if (date.isEmpty()) {
-                    Toast.makeText(this, "Please select an event date", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+            if (name.isEmpty()) {
+                etEventName.setError("Event name is required");
+                etEventName.requestFocus();
+                return;
+            }
+            if (desc.isEmpty()) {
+                etDescription.setError("Description is required");
+                etDescription.requestFocus();
+                return;
+            }
+            if (date.isEmpty()) {
+                Toast.makeText(this, "Please select an event date", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-                // Location is auto-filled with the staff's centre name
-                String loc = centreName != null ? centreName : staffCentreID;
+            // Location is auto-filled with the staff's centre name
+            String loc = centreName != null ? centreName : staffCentreID;
 
-                saveEventToFirestore(name, desc, loc, date);
-                dialog.dismiss();
-            });
+            saveEventToFirestore(name, desc, loc, date);
+            dialog.dismiss();
         });
 
         dialog.show();

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Staff pages only, applied in onCreate(). Makes popup buttons and pickers red instead of purple. -->
+    <style name="ThemeOverlay.DarahKita.Staff" parent="">
+        <item name="colorPrimary">@color/staff_ui_red</item>
+        <item name="colorAccent">@color/staff_ui_red</item>
+        <item name="android:colorPrimary">@color/staff_ui_red</item>
+        <item name="android:colorAccent">@color/staff_ui_red</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.DarahKita.Staff.BottomSheet</item>
+    </style>
+
+    <style name="ThemeOverlay.DarahKita.Staff.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.DarahKita.Staff.BottomSheet</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <style name="Widget.DarahKita.Staff.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/white</item>
+    </style>
+</resources>

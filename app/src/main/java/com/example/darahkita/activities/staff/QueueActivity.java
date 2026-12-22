@@ -44,6 +44,7 @@ public class QueueActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.ThemeOverlay_DarahKita_Staff, true); // red popups
         setContentView(R.layout.activity_queue);
 
         db = FirebaseFirestore.getInstance();

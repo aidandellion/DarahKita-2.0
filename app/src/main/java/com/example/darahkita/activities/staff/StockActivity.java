@@ -56,6 +56,7 @@ public class StockActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.ThemeOverlay_DarahKita_Staff, true); // red popups
         setContentView(R.layout.activity_stock);
 
         db = FirebaseFirestore.getInstance();
