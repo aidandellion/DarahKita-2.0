@@ -12,7 +12,6 @@
     <!-- kalo xde ni notif xkeluar, trust me da cube -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- utk alarm reminder, aiman punye jugak -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <application
         android:allowBackup="true"
@@ -80,7 +79,6 @@
         </service>
 
         <!-- aiman punye - alarm utk reminder email -->
-        <receiver android:name=".utils.ReminderReceiver" android:exported="false"/>
 
     </application>
 </manifest>
