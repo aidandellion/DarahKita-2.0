@@ -6,7 +6,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import com.example.darahkita.R;
@@ -21,12 +24,15 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class QueueActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
-    private List<DocumentSnapshot> bookingList;
+    private EditText etSearch;
+    private final List<DocumentSnapshot> allBookings = new ArrayList<>(); // everyone booked today
+    private List<DocumentSnapshot> bookingList; // what the list shows (after the name filter)
     private Map<String, String> fullnameMap;
     private Map<String, String> bloodTypeMap;
     private FirebaseFirestore db;
@@ -38,6 +44,7 @@ public class QueueActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.ThemeOverlay_DarahKita_Staff, true); // red popups
         setContentView(R.layout.activity_queue);
 
         db = FirebaseFirestore.getInstance();
@@ -49,9 +56,33 @@ public class QueueActivity extends AppCompatActivity {
         fullnameMap = new HashMap<>();
         bloodTypeMap = new HashMap<>();
 
+        setupNameFilter();
+
         // Fetch staff's centreID first
         fetchStaffCentreID();
         setupBottomNavigation();
+    }
+
+    private void setupNameFilter() {
+        etSearch = findViewById(R.id.etSearch);
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) { applyFilter(); }
+        });
+    }
+
+    /** Shows only the bookings whose donor name contains the typed text (all of them if it is empty). */
+    private void applyFilter() {
+        if (adapter == null) return; // bookings not loaded yet
+
+        String input = etSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
+        bookingList.clear();
+        for (DocumentSnapshot doc : allBookings) {
+            String name = fullnameMap.getOrDefault(doc.getString("userID"), "Unknown Donor");
+            if (name.toLowerCase(Locale.ROOT).contains(input)) bookingList.add(doc);
+        }
+        adapter.notifyDataSetChanged();
     }
 
     private void fetchStaffCentreID() {
@@ -134,16 +165,15 @@ public class QueueActivity extends AppCompatActivity {
                         return;
                     }
 
-                    bookingList.clear();
+                    allBookings.clear();
                     // Get ALL bookings for that day (not filtered by checkedIn)
-                    bookingList.addAll(queryDocumentSnapshots.getDocuments());
+                    allBookings.addAll(queryDocumentSnapshots.getDocuments());
 
                     if (adapter == null) {
                         adapter = new QueueAdapter(this, bookingList, fullnameMap, bloodTypeMap);
                         recyclerView.setAdapter(adapter);
-                    } else {
-                        adapter.notifyDataSetChanged();
                     }
+                    applyFilter(); // keep the typed filter when the queue refreshes
                 });
     }
 

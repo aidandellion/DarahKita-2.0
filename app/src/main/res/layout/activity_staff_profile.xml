@@ -3,19 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="@color/staff_ui_bg">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNavigation"
         android:clipToPadding="false"
-        android:padding="16dp">
+        android:fitsSystemWindows="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -23,15 +24,15 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginBottom="20dp"
                 android:text="Staff Profile"
-                android:textColor="#111111"
-                android:textSize="24sp"
+                android:textColor="@color/staff_ui_text"
+                android:textSize="28sp"
                 android:textStyle="bold" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="#FFFFFF"
+                app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="2dp">
 
@@ -45,7 +46,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="20dp"
-                        app:cardBackgroundColor="#FFF"
+                        app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="24dp"
                         app:cardElevation="0dp">
 
@@ -60,7 +61,7 @@
                                 android:layout_width="80dp"
                                 android:layout_height="80dp"
                                 android:layout_marginBottom="14dp"
-                                app:cardBackgroundColor="#FFF0F1"
+                                app:cardBackgroundColor="@color/staff_ui_pink"
                                 app:cardCornerRadius="40dp"
                                 app:cardElevation="0dp">
 
@@ -70,7 +71,7 @@
                                     android:layout_height="match_parent"
                                     android:gravity="center"
                                     android:text="-"
-                                    android:textColor="#B71C1C"
+                                    android:textColor="@color/staff_ui_pink_text"
                                     android:textSize="22sp"
                                     android:textStyle="bold" />
                             </androidx.cardview.widget.CardView>
@@ -82,7 +83,7 @@
                                 android:layout_marginBottom="8dp"
                                 android:gravity="center"
                                 android:text="Unknown"
-                                android:textColor="#3D1A1C"
+                                android:textColor="@color/staff_ui_text"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
@@ -90,7 +91,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="22dp"
-                                app:cardBackgroundColor="#FFCDD2"
+                                app:cardBackgroundColor="@color/staff_ui_pink"
                                 app:cardCornerRadius="12dp"
                                 app:cardElevation="0dp"
                                 app:strokeWidth="0dp">
@@ -103,7 +104,7 @@
                                     android:paddingEnd="14dp"
                                     android:paddingBottom="4dp"
                                     android:text="Staff"
-                                    android:textColor="#791F1F"
+                                    android:textColor="@color/staff_ui_pink_text"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
                             </com.google.android.material.card.MaterialCardView>
@@ -112,7 +113,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="0.5dp"
                                 android:layout_marginBottom="20dp"
-                                android:background="#F0B8BC" />
+                                android:background="@color/staff_ui_divider" />
 
                             <LinearLayout
                                 android:layout_width="match_parent"
@@ -125,7 +126,7 @@
                                     android:layout_width="36dp"
                                     android:layout_height="36dp"
                                     android:layout_marginEnd="12dp"
-                                    app:cardBackgroundColor="#FFF0F1"
+                                    app:cardBackgroundColor="@color/staff_ui_pink"
                                     app:cardCornerRadius="10dp"
                                     app:cardElevation="0dp">
 
@@ -133,8 +134,8 @@
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:padding="8dp"
-                                        android:src="@android:drawable/ic_dialog_email"
-                                        app:tint="#B71C1C"
+                                        android:src="@drawable/baseline_email_24"
+                                        app:tint="@color/staff_ui_pink_text"
                                         android:contentDescription="Email Icon" />
                                 </androidx.cardview.widget.CardView>
 
@@ -148,7 +149,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginBottom="2dp"
                                         android:text="EMAIL"
-                                        android:textColor="#C47A80"
+                                        android:textColor="@color/staff_ui_text_secondary"
                                         android:textSize="10sp"
                                         android:textStyle="bold" />
 
@@ -157,7 +158,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Unknown"
-                                        android:textColor="#3D1A1C"
+                                        android:textColor="@color/staff_ui_text"
                                         android:textSize="14sp" />
                                 </LinearLayout>
                             </LinearLayout>
@@ -172,7 +173,7 @@
                                     android:layout_width="36dp"
                                     android:layout_height="36dp"
                                     android:layout_marginEnd="12dp"
-                                    app:cardBackgroundColor="#FFF0F1"
+                                    app:cardBackgroundColor="@color/staff_ui_pink"
                                     app:cardCornerRadius="10dp"
                                     app:cardElevation="0dp">
 
@@ -180,8 +181,8 @@
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:padding="8dp"
-                                        android:src="@android:drawable/ic_menu_mylocation"
-                                        app:tint="#B71C1C"
+                                        android:src="@drawable/baseline_location_on_24"
+                                        app:tint="@color/staff_ui_pink_text"
                                         android:contentDescription="Location Icon" />
                                 </androidx.cardview.widget.CardView>
 
@@ -195,7 +196,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginBottom="2dp"
                                         android:text="CENTRE"
-                                        android:textColor="#C47A80"
+                                        android:textColor="@color/staff_ui_text_secondary"
                                         android:textSize="10sp"
                                         android:textStyle="bold" />
 
@@ -204,7 +205,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Unknown"
-                                        android:textColor="#3D1A1C"
+                                        android:textColor="@color/staff_ui_text"
                                         android:textSize="14sp" />
                                 </LinearLayout>
                             </LinearLayout>
@@ -219,14 +220,14 @@
                         android:padding="15dp"
                         android:text="Log Out"
                         android:textAllCaps="false"
-                        android:textColor="#B71C1C"
+                        android:textColor="@color/staff_ui_pink_text"
                         android:textSize="15sp"
                         android:textStyle="bold"
-                        app:backgroundTint="#FCEBEB"
+                        app:backgroundTint="@color/staff_ui_pink"
                         app:cornerRadius="14dp"
-                        app:icon="@android:drawable/ic_lock_power_off"
+                        app:icon="@drawable/baseline_logout_24"
                         app:iconGravity="textStart"
-                        app:iconTint="#B71C1C" />
+                        app:iconTint="@color/staff_ui_pink_text" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -238,9 +239,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#B71C1C"
-        app:itemIconTint="#FFFFFF"
-        app:itemTextColor="#FFFFFF"
+        android:background="@drawable/bg_staff_bottom_nav"
+        app:itemIconTint="@color/staff_ui_nav_item"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemTextColor="@color/staff_ui_nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_nav_staff" />
 

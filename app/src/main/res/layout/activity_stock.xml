@@ -3,554 +3,488 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="@color/staff_ui_bg">
 
+    <!-- fitsSystemWindows keeps the title below the status bar -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNavigation"
         android:clipToPadding="false"
-        android:padding="24dp">
+        android:fitsSystemWindows="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="20dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
                 android:text="Blood Inventory"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#111111"
-                android:layout_marginBottom="24dp"/>
+                android:textColor="@color/staff_ui_text"
+                android:textSize="28sp"
+                android:textStyle="bold"/>
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#F1F3F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="A+"
-                            android:gravity="center"
-                            android:textColor="#343A40"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="A+"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusAPlus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleAPlus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleAPlus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#F1F3F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="A-"
-                            android:gravity="center"
-                            android:textColor="#343A40"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="A-"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusAMinus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleAMinus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleAMinus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#F1F3F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="B+"
-                            android:gravity="center"
-                            android:textColor="#343A40"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="B+"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusBPlus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleBPlus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleBPlus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#F1F3F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="B-"
-                            android:gravity="center"
-                            android:textColor="#343A40"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="B-"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusBMinus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleBMinus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleBMinus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#F1F3F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="AB+"
-                            android:gravity="center"
-                            android:textColor="#343A40"
-                            android:textStyle="bold"
-                            android:textSize="16sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="AB+"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusABPlus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleABPlus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleABPlus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#FFF5F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="AB-"
-                            android:gravity="center"
-                            android:textColor="#C92A2A"
-                            android:textStyle="bold"
-                            android:textSize="16sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="AB-"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusABMinus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleABMinus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleABMinus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#FFF5F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="O+"
-                            android:gravity="center"
-                            android:textColor="#C92A2A"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="O+"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusOPlus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleOPlus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleOPlus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF"
-                android:layout_marginBottom="16dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        app:cardCornerRadius="30dp"
-                        app:cardBackgroundColor="#FFF5F5">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:text="O-"
-                            android:gravity="center"
-                            android:textColor="#C92A2A"
-                            android:textStyle="bold"
-                            android:textSize="18sp"/>
-                    </androidx.cardview.widget.CardView>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/staff_ui_divider"/>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_staff_blood_circle"
+                            android:gravity="center"
+                            android:text="O-"
+                            android:textColor="@color/staff_ui_pink_text"
+                            android:textSize="16sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="BLOOD STATUS"
+                            android:textColor="@color/staff_ui_text_secondary"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+
+                        <!-- Hidden: the button shows the status. StockActivity still updates this view. -->
                         <TextView
                             android:id="@+id/tvStatusOMinus"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sufficient"
-                            android:textSize="16sp"
+                            android:visibility="gone"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleOMinus"
+                            android:layout_width="124dp"
+                            android:layout_height="44dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Loading..."
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
                             android:textStyle="bold"
-                            android:textColor="#2E7D32"/>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="BLOOD STATUS"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:textColor="#868E96"/>
+                            app:backgroundTint="@color/staff_ui_text_secondary"
+                            app:cornerRadius="22dp"/>
                     </LinearLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnToggleOMinus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:text="Toggle"
-                        android:textSize="12sp"
-                        android:textColor="#FFFFFF"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        app:backgroundTint="#2E7D32"
-                        app:cornerRadius="22dp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -562,9 +496,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#B71C1C"
-        app:itemIconTint="#FFFFFF"
-        app:itemTextColor="#FFFFFF"
+        android:background="@drawable/bg_staff_bottom_nav"
+        app:itemIconTint="@color/staff_ui_nav_item"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemTextColor="@color/staff_ui_nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_nav_staff" />
 

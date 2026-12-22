@@ -3,156 +3,60 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAFAFA">
+    android:background="@color/staff_ui_bg">
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#B71C1C"
-        app:itemIconTint="#FFFFFF"
-        app:itemTextColor="#FFFFFF"
+        android:background="@drawable/bg_staff_bottom_nav"
+        app:itemIconTint="@color/staff_ui_nav_item"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemTextColor="@color/staff_ui_nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_nav_staff" />
 
+    <!-- fitsSystemWindows keeps the title below the status bar -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNavigation"
-        android:padding="20dp"
-        android:clipToPadding="false">
+        android:clipToPadding="false"
+        android:fitsSystemWindows="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="20dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="24dp">
+                android:text="Control Center"
+                android:textColor="@color/staff_ui_text"
+                android:textSize="28sp"
+                android:textStyle="bold"/>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Control Center"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        android:textColor="#212121"/>
-                    <TextView
-                        android:id="@+id/tvCentreName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Centre Name"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="#9E9E9E"
-                        android:textAllCaps="true"/>
-                </LinearLayout>
+            <TextView
+                android:id="@+id/tvCentreName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="Centre Name"
+                android:textAllCaps="true"
+                android:textColor="@color/staff_ui_text_secondary"
+                android:textSize="15sp"
+                android:textStyle="bold"/>
 
-                <ImageButton
-                    android:id="@+id/btnLogout"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:backgroundTint="#FFEBEE"
-                    android:src="@android:drawable/ic_menu_revert"
-                    app:tint="#D32F2F"
-                    android:scaleType="centerInside"/>
-            </LinearLayout>
-
+            <!-- Today's donors and live queue -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Today's Donor"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="#9E9E9E"
-                        android:letterSpacing="0.08"
-                        android:layout_marginBottom="4dp"/>
-
-                    <TextView
-                        android:id="@+id/tvTodayDonors"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="—"
-                        android:textSize="36sp"
-                        android:textStyle="bold"
-                        android:textColor="#212121"/>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="BLOOD STOCK"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="#9E9E9E"
-                        android:letterSpacing="0.08"
-                        android:layout_marginBottom="14dp"/>
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:scrollbars="none"
-                        android:clipToPadding="false">
-
-                        <LinearLayout
-                            android:id="@+id/llBloodStockRow"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"/>
-
-                    </HorizontalScrollView>
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardBloodAnnouncement"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="#B71C1C"
-                app:cardCornerRadius="16dp"
+                app:cardBackgroundColor="@color/staff_ui_red"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
@@ -161,123 +65,204 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="⚠ Critical Stock Needed"
-                        android:textColor="#FFFFFF"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="8dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Today's Donor"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold"/>
 
-                    <TextView
-                        android:id="@+id/tvBloodAnnouncementText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#FFCDD2"
-                        android:textSize="13sp"
-                        android:lineSpacingExtra="4dp"
-                        android:layout_marginBottom="16dp"/>
+                <TextView
+                    android:id="@+id/tvTodayDonors"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="@color/white"
+                    android:textSize="44sp"
+                    android:textStyle="bold"/>
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="LIVE QUEUE"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_staff_tile"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:id="@+id/tvPending"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="—"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="22sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="Pending"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="12sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_staff_tile"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:id="@+id/tvWaiting"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="—"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="22sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="Waiting"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="12sp"/>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_staff_tile"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:id="@+id/tvInProgress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="—"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="22sp"
+                            android:textStyle="bold"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="In progress"
+                            android:textColor="@color/staff_ui_text"
+                            android:textSize="12sp"/>
+                    </LinearLayout>
+                </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBroadcastStandalone"
+            <!-- Shown only when a blood type is low -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardBloodAnnouncement"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:text="Broadcast Event"
-                android:textAllCaps="false"
-                android:textColor="#B71C1C"
-                android:textSize="14sp"
-                app:backgroundTint="#FFEBEE"
-                app:cornerRadius="16dp"
-                app:icon="@android:drawable/ic_menu_send"
-                app:iconTint="#B71C1C"/>
-
-            <LinearLayout
-                android:id="@+id/llBroadcastContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="16dp"/>
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFFFFF">
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/staff_ui_warning_bg"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="LIVE QUEUE"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:textColor="#9E9E9E"
-                        android:letterSpacing="0.08"
-                        android:layout_marginBottom="16dp"/>
-
-                    <RelativeLayout
+                        android:id="@+id/tvBloodAnnouncementText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Pending"
-                            android:textSize="14sp"
-                            android:textColor="#424242"
-                            android:layout_centerVertical="true"/>
-                        <TextView
-                            android:id="@+id/tvCurrentlyProcessing"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textSize="22sp"
-                            android:textStyle="bold"
-                            android:textColor="#212121"
-                            android:layout_alignParentEnd="true"/>
-                    </RelativeLayout>
+                        android:textColor="@color/staff_ui_warning_text"
+                        android:textSize="16sp"
+                        android:textStyle="bold"/>
 
-                    <View
+                    <TextView
                         android:layout_width="match_parent"
-                        android:layout_height="0.5dp"
-                        android:background="#F0F0F0"
-                        android:layout_marginBottom="12dp"/>
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Waiting"
-                            android:textSize="14sp"
-                            android:textColor="#424242"
-                            android:layout_centerVertical="true"/>
-                        <TextView
-                            android:id="@+id/tvWaitingRoom"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textSize="22sp"
-                            android:textStyle="bold"
-                            android:textColor="#212121"
-                            android:layout_alignParentEnd="true"/>
-                    </RelativeLayout>
-
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Donors are needed at this centre."
+                        android:textColor="@color/staff_ui_warning_text"
+                        android:textSize="13sp"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="BLOOD STOCK"
+                android:textColor="@color/staff_ui_text"
+                android:textSize="18sp"
+                android:textStyle="bold"/>
+
+            <!-- StaffDashboardActivity adds 2 rows of 4 tiles. -4dp cancels the outer tile margins. -->
+            <LinearLayout
+                android:id="@+id/llBloodStockRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-4dp"
+                android:layout_marginEnd="-4dp"
+                android:layout_marginBottom="12dp"
+                android:orientation="vertical"/>
+
+            <LinearLayout
+                android:id="@+id/llBroadcastContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBroadcastStandalone"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Broadcast event"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/staff_ui_red"
+                app:cornerRadius="26dp"
+                app:icon="@drawable/baseline_add_24"
+                app:iconGravity="textStart"
+                app:iconTint="@color/white"/>
 
         </LinearLayout>
     </ScrollView>

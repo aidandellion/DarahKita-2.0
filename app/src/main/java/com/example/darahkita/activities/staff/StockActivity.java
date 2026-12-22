@@ -56,6 +56,7 @@ public class StockActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(R.style.ThemeOverlay_DarahKita_Staff, true); // red popups
         setContentView(R.layout.activity_stock);
 
         db = FirebaseFirestore.getInstance();
@@ -154,11 +155,13 @@ public class StockActivity extends AppCompatActivity {
                             for (int i = 0; i < BLOOD_TYPES.length; i++) {
                                 if (BLOOD_TYPES[i].equals(bloodType)) {
                                     outStockState[i] = outStock;
-                                    updateUI(i);
                                     break;
                                 }
                             }
                         }
+
+                        // Update every row, including blood types with no record yet (shown as sufficient)
+                        for (int i = 0; i < BLOOD_TYPES.length; i++) updateUI(i);
                     }
                 });
     }
@@ -182,7 +185,7 @@ public class StockActivity extends AppCompatActivity {
             // Insufficient — merah
             tvStatus[idx].setText("Insufficient");
             tvStatus[idx].setTextColor(Color.parseColor("#C62828"));
-            btnToggle[idx].setText("Set Sufficient");
+            btnToggle[idx].setText("Insufficient");
             btnToggle[idx].setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(Color.parseColor("#C62828"))
             );
@@ -190,7 +193,7 @@ public class StockActivity extends AppCompatActivity {
             // Sufficient — hijau
             tvStatus[idx].setText("Sufficient");
             tvStatus[idx].setTextColor(Color.parseColor("#2E7D32"));
-            btnToggle[idx].setText("Set Insufficient");
+            btnToggle[idx].setText("Sufficient");
             btnToggle[idx].setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(Color.parseColor("#2E7D32"))
             );
