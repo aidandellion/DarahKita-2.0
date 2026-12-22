@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -91,6 +92,7 @@ public class LoginActivity extends AppCompatActivity {
     private void goToDashboard() {
         String uid = mAuth.getCurrentUser().getUid();
 
+        // Reads only the signed-in user's own document (allowed by firestore.rules)
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
                 .addOnSuccessListener(doc -> {
                     if (!doc.exists()) {
@@ -109,7 +111,6 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
                     if ("staff".equals(role.trim())) {
-
                         Intent intent = new Intent(this, com.example.darahkita.activities.staff.StaffDashboardActivity.class);
                         intent.putExtra("userName", name);
                         startActivity(intent);
@@ -128,7 +129,8 @@ public class LoginActivity extends AppCompatActivity {
 
     /**
      * Shows a dialog with an email input (pre-filled from the login form if already typed)
-     * and, on confirm, checks whether that email is registered before sending a reset link.
+     * and sends a Firebase password reset link straight away.
+     * No Firestore lookup: the app does not read the users collection before login.
      */
     private void showForgotPasswordDialog() {
         final EditText input = new EditText(this);
@@ -155,47 +157,33 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(this, "Please enter your email.", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    checkEmailThenSendReset(email);
+                    if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                        Toast.makeText(this, "Please enter a valid email address.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    sendResetEmail(email);
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     /**
-     * Looks up the "users" collection by email field. Only sends the Firebase
-     * reset email if a matching account is found; otherwise informs the user
-     * that the email is not registered.
+     * Asks Firebase Auth to send the reset link. The same message is shown whether or not
+     * the email is registered, so the app does not reveal which emails have accounts.
      */
-    private void checkEmailThenSendReset(String email) {
-        FirebaseFirestore.getInstance()
-                .collection("users")
-                .whereEqualTo("email", email.trim())
-                .limit(1)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    if (querySnapshot.isEmpty()) {
-                        Toast.makeText(this,
-                                "This email is not registered with DarahKita.",
-                                Toast.LENGTH_LONG).show();
-                    } else {
-                        sendResetEmail(email);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "Failed to check email in Firestore", e);
-                    Toast.makeText(this,
-                            "Could not verify email right now: " + e.getMessage(),
-                            Toast.LENGTH_LONG).show();
-                });
-    }
-
     private void sendResetEmail(String email) {
         mAuth.sendPasswordResetEmail(email)
                 .addOnSuccessListener(unused ->
-                        Toast.makeText(this, "Reset link sent to " + email, Toast.LENGTH_LONG).show())
+                        Toast.makeText(this,
+                                "If this email is registered, a reset link has been sent to " + email
+                                        + ". Please check your inbox and Spam folder.",
+                                Toast.LENGTH_LONG).show())
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Failed to send reset email", e);
-                    Toast.makeText(this, "Failed to send reset email: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this,
+                            "If this email is registered, a reset link has been sent to " + email
+                                    + ". Please check your inbox and Spam folder.",
+                            Toast.LENGTH_LONG).show();
                 });
     }
 }
