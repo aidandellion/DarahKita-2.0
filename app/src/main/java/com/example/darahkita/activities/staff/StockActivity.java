@@ -18,14 +18,10 @@ import com.example.darahkita.api.StockRequest;
 import com.example.darahkita.api.StockResponse;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
-import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -35,6 +31,7 @@ import retrofit2.Response;
  * Blood stock screen for staff. Reads stock live from Firestore.
  * Changes go through the DarahKita API (PUT staff/stock), which writes the same
  * bloodStock/{centreID}_{OMinus} doc and sends the push alert when insufficient.
+ * The app never writes bloodStock directly (blocked by firestore.rules).
  */
 public class StockActivity extends AppCompatActivity {
 
@@ -68,9 +65,6 @@ public class StockActivity extends AppCompatActivity {
         initViews();
         fetchStaffCentreID();
         setupBottomNav();
-
-        // ⚠️ TEMPORARY — run once to clean up bad trailing-space docs, then remove this line
-        cleanupBadBloodStockDocs();
     }
 
     /**
@@ -278,48 +272,6 @@ public class StockActivity extends AppCompatActivity {
                 .setMessage(msg)
                 .setPositiveButton("OK", null)
                 .show();
-    }
-
-    /**
-     * ⚠️ TEMPORARY CLEANUP — run once to fix docs created with a trailing-space centreID.
-     * Finds bloodStock docs where centreID has leading/trailing whitespace, recreates
-     * a clean doc under the trimmed centreID (set to sufficient), and deletes the bad one.
-     * REMOVE the call to this in onCreate() after running it once successfully.
-     */
-    private void cleanupBadBloodStockDocs() {
-        db.collection("bloodStock").get()
-                .addOnSuccessListener(querySnapshot -> {
-                    int fixedCount = 0;
-                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
-                        String centreID = doc.getString("centreID");
-                        String bloodType = doc.getString("bloodType");
-                        if (centreID == null || bloodType == null) continue;
-
-                        String trimmedCentreID = centreID.trim();
-
-                        if (!centreID.equals(trimmedCentreID)) {
-                            Log.d(TAG, "Fixing bad doc: " + doc.getId());
-
-                            String correctDocId = trimmedCentreID + "_" +
-                                    bloodType.replace("+", "Plus").replace("-", "Minus");
-
-                            Map<String, Object> fixedData = new HashMap<>();
-                            fixedData.put("centreID", trimmedCentreID);
-                            fixedData.put("bloodType", bloodType);
-                            fixedData.put("outStock", false);
-                            fixedData.put("lastUpdated", Timestamp.now());
-
-                            db.collection("bloodStock").document(correctDocId).set(fixedData);
-                            db.collection("bloodStock").document(doc.getId()).delete();
-                            fixedCount++;
-                        }
-                    }
-                    Log.d(TAG, "Cleanup done. Fixed " + fixedCount + " doc(s).");
-                    if (fixedCount > 0) {
-                        Toast.makeText(this, "Cleanup: fixed " + fixedCount + " doc(s)", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .addOnFailureListener(e -> Log.e(TAG, "Cleanup failed: " + e.getMessage()));
     }
 
     private void setupBottomNav() {
