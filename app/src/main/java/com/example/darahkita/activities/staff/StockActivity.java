@@ -184,7 +184,7 @@ public class StockActivity extends AppCompatActivity {
             // Insufficient — merah
             tvStatus[idx].setText("Insufficient");
             tvStatus[idx].setTextColor(Color.parseColor("#C62828"));
-            btnToggle[idx].setText("Set Sufficient");
+            btnToggle[idx].setText("Insufficient");
             btnToggle[idx].setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(Color.parseColor("#C62828"))
             );
@@ -192,7 +192,7 @@ public class StockActivity extends AppCompatActivity {
             // Sufficient — hijau
             tvStatus[idx].setText("Sufficient");
             tvStatus[idx].setTextColor(Color.parseColor("#2E7D32"));
-            btnToggle[idx].setText("Set Insufficient");
+            btnToggle[idx].setText("Sufficient");
             btnToggle[idx].setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(Color.parseColor("#2E7D32"))
             );

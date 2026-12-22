@@ -36,4 +36,14 @@
     <color name="nav_unselected">#A39A99</color>
     <color name="centre_icon_bg">#F9D6D6</color>
     <color name="alert_bg_logout">#FCEAE9</color>
+
+    <!-- Staff UI redesign (staff screens only) -->
+    <color name="staff_ui_red">#C62828</color>
+    <color name="staff_ui_green">#2E7D32</color>
+    <color name="staff_ui_bg">#FFF5F4</color>
+    <color name="staff_ui_text">#1A1A2E</color>
+    <color name="staff_ui_text_secondary">#6B6B76</color>
+    <color name="staff_ui_pink">#FCE4E4</color>
+    <color name="staff_ui_pink_text">#B71C1C</color>
+    <color name="staff_ui_divider">#F0DEDE</color>
 </resources>

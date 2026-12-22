@@ -48,9 +48,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#B71C1C"
-        app:itemIconTint="#FFFFFF"
-        app:itemTextColor="#FFFFFF"
+        android:background="@drawable/bg_staff_bottom_nav"
+        app:itemIconTint="@color/staff_ui_nav_item"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemTextColor="@color/staff_ui_nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_nav_staff" />
 
