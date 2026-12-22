@@ -7,59 +7,84 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
     // Staff check. trim() handles role values saved with extra spaces.
     function isStaff() {
       return signedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role.trim() == 'staff';
     }
 
-    // Users collection - read allowed even when logged out (needed for
-    // forgot-password email lookup before the user is authenticated).
-    // Writes still require authentication.
-    match /users/{document=**} {
-      allow read: if true;
-      allow write: if signedIn();
+    // Profile fields a user may set on their own document.
+    // role and centreID are NOT in this list, so nobody can make themselves staff.
+    function profileFields() {
+      return ['fullName', 'icNumber', 'email', 'phoneNumber',
+              'address', 'dob', 'bloodType', 'gender'];
     }
 
-    // Centre info
+    // ---------- users ----------
+    // Read: your own profile, or staff (Queue and Search list donors).
+    // Create: only your own profile, only as a donor (RegisterActivity).
+    // Update: only your own profile fields (EditProfileActivity); never role or centreID.
+    // Forgot password no longer reads users (it calls sendPasswordResetEmail directly).
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isStaff();
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'donor'
+        && request.resource.data.keys().hasOnly(profileFields().concat(['role']));
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileFields());
+      allow delete: if false;
+    }
+
+    // ---------- centre ----------
+    // Read only. Centres are managed in the console.
     match /centre/{centreId} {
       allow read: if signedIn();
-      allow write: if signedIn();
+      allow write: if false;
     }
 
-    // Bookings: read only. All writes go through the DarahKita API
-    // (Admin SDK, which skips these rules).
+    // ---------- booking ----------
+    // Read only. All writes go through the DarahKita API (Admin SDK skips these rules).
     match /booking/{bookingId} {
       allow read: if isStaff()
         || (signedIn() && resource.data.userID == request.auth.uid);
       allow write: if false;
     }
 
-    // Donations: read only. Created by the API when staff close a booking.
+    // ---------- donation ----------
+    // Read only. Created by the API when staff close a booking.
     match /donation/{donationId} {
       allow read: if isStaff()
         || (signedIn() && resource.data.userID == request.auth.uid);
       allow write: if false;
     }
 
-    // Health Screening
-    match /healthScreening/{docId} {
-      allow read, write: if signedIn();
-    }
-
-    // Blood Stock
+    // ---------- bloodStock ----------
+    // Read only. The API (PUT /v1/staff/stock) is the only writer.
     match /bloodStock/{docId} {
-      allow read, write: if signedIn();
+      allow read: if signedIn();
+      allow write: if false;
     }
 
-    // Events/Broadcasts
+    // ---------- event (announcements / broadcasts) ----------
+    // Everyone logged in reads; only staff create, edit or delete.
+    // The API's expire job uses the Admin SDK, so it still works.
     match /event/{eventId} {
-      allow read, write: if signedIn();
+      allow read: if signedIn();
+      allow write: if isStaff();
     }
 
-    // Notifications
+    // ---------- healthScreening, notifications ----------
+    // Not used by the app: closed.
+    match /healthScreening/{docId} {
+      allow read, write: if false;
+    }
+
     match /notifications/{notifId} {
-      allow read, write: if signedIn();
+      allow read, write: if false;
     }
   }
 }
