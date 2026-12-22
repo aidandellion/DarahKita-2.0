@@ -2,18 +2,21 @@ name: Scheduled jobs
 
 on:
   schedule:
-    # GitHub cron is UTC. 01:17 UTC = 09:17 Malaysia time. Off the hour on purpose (GitHub is busy at :00).
-    - cron: '17 1 * * *'
+    # GitHub cron is UTC: 01:17, 07:17, 13:17 UTC = 09:17, 15:17, 21:17 Malaysia time. Off the hour on purpose (GitHub is busy at :00).
+    # Three runs because GitHub can start a scheduled run hours late or skip it. Safe to repeat: send-reminders skips bookings already marked reminderSent.
+    - cron: '17 1,7,13 * * *'
   workflow_dispatch: # "Run workflow" button, use this for the demo video and testing
 
 jobs:
   run-jobs:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Wake the API (free host sleeps when idle)
+        # While asleep, Render answers 429 until the service is up, which can take longer than 90s. Keep trying for up to ~5.5 minutes.
         run: |
           curl --fail --silent --show-error \
-            --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 \
+            --retry 20 --retry-delay 15 --retry-all-errors --retry-max-time 330 --max-time 90 \
             "${{ secrets.API_URL }}/health"
 
       - name: Send reminders for tomorrow's bookings

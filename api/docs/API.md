@@ -12,7 +12,7 @@ All requests and responses are JSON. Dates in requests and responses are `YYYY-M
 
 **Live API:** https://darahkita-api.onrender.com  (health check: `GET /health`)
 **Base URL for all endpoints:** `https://darahkita-api.onrender.com/v1`
-**Code:** the `api/` folder of this repo. **Hosting:** Render (free plan). **Scheduler:** GitHub Actions (`.github/workflows/scheduler.yml`, daily 09:17 MYT).
+**Code:** the `api/` folder of this repo. **Hosting:** Render (free plan). **Scheduler:** GitHub Actions (`.github/workflows/scheduler.yml`, 09:17, 15:17 and 21:17 MYT daily).
 
 ### Cold start
 The free host sleeps after about 15 minutes idle. The first call after that can take 30–60 seconds, and later calls take well under a second. In the app, use 60 s timeouts and show a loading indicator. In Postman, set the request timeout to at least 60 s, or call `GET /health` first to wake the service.

@@ -93,7 +93,7 @@ API.md explains the rule: an event is deleted from 00:00 Malaysia time the day a
 **Architecture diagram.** Show:
 - Android app → DarahKita API (Render) → Firestore
 - Android app → Firebase Auth (login, token)
-- GitHub Actions (daily 09:17 MYT) → API → EmailJS → donor inbox
+- GitHub Actions (09:17, 15:17, 21:17 MYT daily) → API → EmailJS → donor inbox
 - API → FCM → app (stock alert)
 
 You can draw it in draw.io, or write it in [Mermaid](https://mermaid.live), which also renders on GitHub.
@@ -104,7 +104,7 @@ You can draw it in draw.io, or write it in [Mermaid](https://mermaid.live), whic
 
 **Limitations:**
 - **Cold start:** the free Render plan sleeps after ~15 minutes idle, so the first call can take 30–60 s
-- **GitHub cron delays:** scheduled runs can start late when GitHub is busy, so the 09:17 job isn't exact
+- **GitHub cron delays:** scheduled runs can start late when GitHub is busy, so run times aren't exact; three runs a day cover a late or skipped one
 - **EmailJS quota:** the free plan limits how many emails can be sent per month
 
 ## Task 4: Testing and screenshots (with Shaza)
