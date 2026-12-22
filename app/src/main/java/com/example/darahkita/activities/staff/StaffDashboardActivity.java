@@ -19,6 +19,7 @@ import java.util.Locale;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 
 import com.example.darahkita.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -37,6 +38,8 @@ import java.util.List;
 import java.util.Map;
 
 public class StaffDashboardActivity extends AppCompatActivity {
+
+    private static final String[] BLOOD_TYPES = {"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"};
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
@@ -181,48 +184,29 @@ public class StaffDashboardActivity extends AppCompatActivity {
                 .addSnapshotListener((snapshots, e) -> {
                     if (e != null || snapshots == null) return;
 
-                    List<Map<String, Object>> insufficient = new ArrayList<>();
-                    List<Map<String, Object>> sufficient   = new ArrayList<>();
-
+                    Map<String, Boolean> lowStock = new HashMap<>();
                     for (QueryDocumentSnapshot doc : snapshots) {
-                        String bloodType = doc.getString("bloodType");
-                        Boolean outStock = doc.getBoolean("outStock");
-                        if (bloodType == null) continue;
-
-                        Map<String, Object> item = new HashMap<>();
-                        item.put("bloodType", bloodType);
-                        item.put("outStock", Boolean.TRUE.equals(outStock));
-
-                        if (Boolean.TRUE.equals(outStock)) {
-                            insufficient.add(item);
-                        } else {
-                            sufficient.add(item);
-                        }
+                        lowStock.put(doc.getString("bloodType"), doc.getBoolean("outStock"));
                     }
 
-                    List<Map<String, Object>> sorted = new ArrayList<>();
-                    sorted.addAll(insufficient);
-                    sorted.addAll(sufficient);
-
-                    llBloodStockRow.removeAllViews();
-                    for (Map<String, Object> item : sorted) {
-                        String bt  = (String) item.get("bloodType");
-                        boolean out = (boolean) item.get("outStock");
-                        llBloodStockRow.addView(makeStockChip(bt, out));
-                    }
-
+                    // All 8 types in a fixed order, 4 per row. A type with no record counts as OK.
                     List<String> insufficientNames = new ArrayList<>();
-                    for (Map<String, Object> item : insufficient) {
-                        insufficientNames.add((String) item.get("bloodType"));
+                    LinearLayout row = null;
+                    llBloodStockRow.removeAllViews();
+                    for (int i = 0; i < BLOOD_TYPES.length; i++) {
+                        if (i % 4 == 0) {
+                            row = new LinearLayout(this);
+                            llBloodStockRow.addView(row);
+                        }
+                        boolean low = Boolean.TRUE.equals(lowStock.get(BLOOD_TYPES[i]));
+                        if (low) insufficientNames.add(BLOOD_TYPES[i]);
+                        row.addView(makeStockTile(row, BLOOD_TYPES[i], low));
                     }
 
                     if (!insufficientNames.isEmpty()) {
                         cardBloodAnnouncement.setVisibility(View.VISIBLE);
-                        String centreNameDisplay = centreName != null ? centreName : staffCentreID;
                         tvBloodAnnouncementText.setText(
-                                "Stock " + String.join(", ", insufficientNames) +
-                                        " is insufficient for " + centreNameDisplay + ". Donors needed urgently."
-                        );
+                                "Urgent: " + String.join(", ", insufficientNames) + " stock is low");
                     } else {
                         cardBloodAnnouncement.setVisibility(View.GONE);
                     }
@@ -258,14 +242,15 @@ public class StaffDashboardActivity extends AppCompatActivity {
                         String loc   = doc.getString("location");
                         String date  = doc.getString("eventDate");
 
-                        View itemView = LayoutInflater.from(this).inflate(R.layout.item_dashboard_broadcast, llBroadcastContainer, false);
+                        View itemView = LayoutInflater.from(this).inflate(R.layout.item_staff_broadcast, llBroadcastContainer, false);
 
                         TextView tvTitle = itemView.findViewById(R.id.tvBroadcastTitle);
                         TextView tvInfo  = itemView.findViewById(R.id.tvBroadcastInfo);
                         MaterialButton btnDelete = itemView.findViewById(R.id.btnDeleteBroadcast);
 
                         tvTitle.setText(name != null ? name : "No Name");
-                        tvInfo.setText((desc != null ? desc : "") + "\n📍 Location: " + (loc != null ? loc : "") + "\n📅 Date: " + (date != null ? date : ""));
+                        tvInfo.setText((date != null ? date : "-") + ", " + (loc != null ? loc : "-")
+                                + (desc != null && !desc.isEmpty() ? "\n" + desc : ""));
 
                         btnDelete.setOnClickListener(v -> {
                             // Only allow delete if staff's centre matches event's centre
@@ -301,59 +286,20 @@ public class StaffDashboardActivity extends AppCompatActivity {
                 });
     }
 
-    // ─── Build stock chip ──────────────────────────────────────────────────────
+    // ─── Build stock tile ──────────────────────────────────────────────────────
 
-    private View makeStockChip(String bloodType, boolean outStock) {
-        CardView card = new CardView(this);
-        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                dpToPx(76), LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        cardParams.setMarginEnd(dpToPx(10));
-        card.setLayoutParams(cardParams);
-        card.setRadius(dpToPx(12));
-        card.setCardElevation(0);
-        card.setCardBackgroundColor(outStock
-                ? Color.parseColor("#FFF0F0")
-                : Color.parseColor("#F0FFF4"));
-
-        LinearLayout inner = new LinearLayout(this);
-        inner.setOrientation(LinearLayout.VERTICAL);
-        inner.setGravity(android.view.Gravity.CENTER);
-        int pad = dpToPx(12);
-        inner.setPadding(pad, pad, pad, pad);
-
-        TextView tvType = new TextView(this);
+    private View makeStockTile(LinearLayout row, String bloodType, boolean low) {
+        View tile = LayoutInflater.from(this).inflate(R.layout.item_staff_stock_tile, row, false);
+        TextView tvType = tile.findViewById(R.id.tvTileType);
         tvType.setText(bloodType);
-        tvType.setTextSize(16);
-        tvType.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvType.setTextColor(outStock
-                ? Color.parseColor("#C62828")
-                : Color.parseColor("#1B5E20"));
-        tvType.setGravity(android.view.Gravity.CENTER);
-
-        TextView tvStatus = new TextView(this);
-        tvStatus.setText(outStock ? "Low" : "OK");
-        tvStatus.setTextSize(10);
-        tvStatus.setTypeface(null, android.graphics.Typeface.BOLD);
-        tvStatus.setTextColor(outStock
-                ? Color.parseColor("#E53935")
-                : Color.parseColor("#43A047"));
-        tvStatus.setGravity(android.view.Gravity.CENTER);
-        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        statusParams.topMargin = dpToPx(4);
-        tvStatus.setLayoutParams(statusParams);
-
-        inner.addView(tvType);
-        inner.addView(tvStatus);
-        card.addView(inner);
-        return card;
-    }
-
-    private int dpToPx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
+        if (low) {
+            TextView tvStatus = tile.findViewById(R.id.tvTileStatus);
+            tile.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.staff_ui_red));
+            tvType.setTextColor(Color.WHITE);
+            tvStatus.setTextColor(Color.WHITE);
+            tvStatus.setText("Low");
+        }
+        return tile;
     }
 
     // ─── Broadcast ─────────────────────────────────────────────────────────────
