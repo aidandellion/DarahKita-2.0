@@ -55,12 +55,12 @@ try { <your Invoke-RestMethod call> } catch { $_.Exception.Response.StatusCode.v
 |---|---|---|
 | A (Aida) | API, hosting, scheduler (cold-start fix in PR #15), contract, eligibility screen, ERD, login seeder removed (PR #10), audit field names (PR #11) | See [PERSON_A_GUIDE.md](PERSON_A_GUIDE.md) |
 | B (Aiman) | Next eligible date (PR #8), booking (PR #9), check-in (PR #12), reminder alarm removed (PR #14) | Donor testing |
-| C (Shaza) | Staff status (PR #5), stock toggle (PR #7), Firestore rules (PR #13, tightened in PR #16), `StockActivity` cleanup removed (PR #16) | Confirm the latest rules are published, confirm the reminder email arrives |
+| C (Shaza) | Staff status (PR #5), stock toggle (PR #7), Firestore rules (PR #13, tightened in PR #16), `StockActivity` cleanup removed (PR #16) | None (rules published, reminder email confirmed) |
 | D (Lyana) | No work in the repo yet | Postman collection, verify endpoint 9, report sections |
 | Together | | Donor and staff testing with screenshots |
 
 ### Verified live (20 Nov 2026)
-Eligibility check, booking creation (including double-booking 409), check-in (`NOT_AT_CENTRE` and success), staff status, staff stock, and the scheduler workflow. On 22 Dec 2026 the scheduler's reminder job reported 1 email sent and 0 failed. Still to confirm: that the email arrived in the donor's inbox.
+Eligibility check, booking creation (including double-booking 409), check-in (`NOT_AT_CENTRE` and success), staff status, staff stock, and the scheduler workflow. On 22 Dec 2026 the scheduler's reminder job reported 1 email sent and 0 failed. The reminder email was later confirmed working (26 Dec 2026).
 
 ### Rules for everyone
 - Never commit `google-services.json`, `local.properties`, `.env` files or any service account key.

@@ -10,6 +10,9 @@ This guide covers what Person A still has to do. It goes with [API.md](API.md), 
 - The eligibility screen as the example for the team (`EligibilityScreeningActivity.java`)
 - The ERD and the Firestore data audit (`ERD.md`, kept on Aida's PC and not pushed), including `booking.reminderSent`
 - Login seeder removed (PR #10), audit field names fixed (PR #11), scheduler cold-start fix (PR #15)
+- Staff screens restyled, and the live queue, queue name filter and stock toggle labels fixed (PR #17)
+- Login error messages, show/hide password icon, light theme on login, register and donor profile pages, Edit Profile restyle, logout confirmation (PR #18)
+- Donor testing with Aiman, reminder email confirmed, Firestore rules published by Shaza
 
 ## Your tasks
 
@@ -21,7 +24,7 @@ You own the API and Render, so most of what is left is **unblocking the others, 
 4. ~~Review and merge the PRs~~ (done, rules follow-up merged in PR #16)
 5. ~~Audit bugs~~ (done, stock cleanup removed in PR #16)
 6. ~~Give Lyana the material for the report~~ (done)
-7. Together: donor testing and screenshots with Aiman (on hold)
+7. Together: donor testing with Aiman (testing done; authentication and profile management screenshots still to update)
 8. Before submission: final checks
 
 ## Task 1: Render access for Shaza (her tasks 6–7)
@@ -76,7 +79,7 @@ For each PR, check:
 
 For `feature/firestore-rules`: ask Shaza to update it from `main` and open the PR after step 4. After merging, she publishes the rules in the Firebase console, and everyone re-tests every screen.
 
-**Fixed in PR #16.** Still to confirm: the new rules are published in the Firebase console. The original problems in `users` were (`firestore.rules` had `match /users/{document=**}` with `allow read: if true` and `allow write: if signedIn()`):
+**Fixed in PR #16.** Shaza has published the new rules in the Firebase console. The original problems in `users` were (`firestore.rules` had `match /users/{document=**}` with `allow read: if true` and `allow write: if signedIn()`):
 - **Read is open to everyone, even logged out,** which exposes every donor's IC number, phone and address. The comment says it is needed for the "forgot password" email check in `LoginActivity.java:174`. That check can be dropped, since Firebase's own `sendPasswordResetEmail` works without it. Then use `allow read: if signedIn()`, or better: own document, or staff.
 - **Any logged-in user can write any user's document,** so a donor could set their own `role` to `staff` and use the staff endpoints. Use `allow write: if request.auth.uid == userId` on `match /users/{userId}`, and block changes to `role` and `centreID` from the app.
 
@@ -104,9 +107,16 @@ Send Lyana:
 
 ## Task 7: Donor testing with Aiman
 
-**On hold (22 Dec 2026). Start here next time.** This is the same work as Aiman's Task 8, so one session finishes both. His tasks 1–7 are done.
+**Testing done (26 Dec 2026).** Still to do: update the authentication and profile management screenshots, because those pages were restyled in PR #18. This is the same work as Aiman's Task 8, so one session finishes both. His tasks 1–7 are done.
 
-Use two donor accounts:
+Screenshots to update (use a test account, so no real IC number, phone or address ends up in the report):
+- [ ] Login, including the "Incorrect email or password." message
+- [ ] Register, with the password eye icon
+- [ ] Forgot Password popup
+- [ ] My Profile and Edit Profile
+- [ ] Logout popup and the "Successfully logged out" message
+
+The test steps, for reference. Use two donor accounts:
 - **Account A:** new, no donations, with an email you own (a Gmail alias like `yourname+donor1@gmail.com` works)
 - **Account B:** your current account, still in the 56-day cooldown
 
@@ -130,10 +140,10 @@ Harder ones:
 
 ## Task 8: Before submission
 
-- Update API.md: "Verified live" (add the reminder email once Shaza confirms it) and "Who uses what"
-- Run the scheduler workflow once by hand and check that both jobs succeed
-- Check that no secrets are in the repo: `google-services.json`, `local.properties`, `.env`, service account keys
-- Before the demo, open `https://darahkita-api.onrender.com/health` about a minute early to wake the API
+- ~~Update API.md: "Verified live" and "Who uses what"~~ (done, reminder email confirmed)
+- ~~Run the scheduler workflow once by hand and check that both jobs succeed~~ (done 23 Dec 2026, and the daily runs since then succeeded)
+- ~~Check that no secrets are in the repo: `google-services.json`, `local.properties`, `.env`, service account keys~~ (checked 26 Dec 2026, none found; check again if new config files are added)
+- Before the demo, open `https://darahkita-api.onrender.com/health` a few minutes early to wake the API (Render free plan)
 
 ## Checklist
 
@@ -144,10 +154,11 @@ Harder ones:
 - [ ] The fake `dummy_` bookings are deleted from Firestore
 - [x] API and rules PRs merged
 - [x] The two `users` holes in `firestore.rules` are fixed (PR #16)
-- [ ] The latest rules are published in the Firebase console (confirm with Shaza)
+- [x] The latest rules are published in the Firebase console (confirmed with Shaza)
 - [x] Audit field-name bugs fixed (PR #11)
 - [x] `StockActivity` cleanup removed (PR #16)
 - [x] Lyana has the ERD, the architecture and the limitations
-- [ ] Donor testing results and screenshots are filled in
+- [x] Donor testing with Aiman is done
+- [ ] Authentication and profile management screenshots are updated
 - [x] API.md "Who uses what" and "Progress" are up to date
-- [ ] API.md "Verified live" updated once the reminder email is seen in an inbox
+- [x] API.md "Verified live" updated: the reminder email works
