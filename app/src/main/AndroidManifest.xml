@@ -35,8 +35,8 @@
         <activity android:name=".activities.staff.QueueActivity" android:exported="false"/>
 
         <!-- aida punye -->
-        <activity android:name=".activities.donor.EditProfileActivity" android:exported="false"/>
-        <activity android:name=".activities.donor.ProfileActivity" android:exported="false"/>
+        <activity android:name=".activities.donor.EditProfileActivity" android:exported="false" android:theme="@style/Theme.DarahKita.AlwaysLight"/>
+        <activity android:name=".activities.donor.ProfileActivity" android:exported="false" android:theme="@style/Theme.DarahKita.AlwaysLight"/>
 
         <!-- splash screen, first thing user nmpk -->
         <activity
@@ -53,8 +53,8 @@
         <activity android:name=".activities.donor.MapActivity"/>
 
         <!-- aida punye -->
-        <activity android:name=".activities.auth.RegisterActivity"/>
-        <activity android:name=".activities.auth.LoginActivity" android:exported="true"/>
+        <activity android:name=".activities.auth.RegisterActivity" android:theme="@style/Theme.DarahKita.AlwaysLight"/>
+        <activity android:name=".activities.auth.LoginActivity" android:exported="true" android:theme="@style/Theme.DarahKita.AlwaysLight"/>
         <activity android:name=".activities.donor.DonorDashboardActivity"/>
 
         <!-- khai punye -->
