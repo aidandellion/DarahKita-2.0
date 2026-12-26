@@ -104,13 +104,29 @@ Send Lyana:
 
 ## Task 7: Donor testing with Aiman
 
-After tasks 3 and 4 (steps 1–2), test with the donor account and take screenshots:
+**On hold (22 Dec 2026). Start here next time.** This is the same work as Aiman's Task 8, so one session finishes both. His tasks 1–7 are done.
 
-- Eligibility: pass, fail on a question, and within 56 days of a Completed donation
-- Booking: success, slot full (`SLOT_FULL`), and a second active booking (409)
-- Check-in: too far (`NOT_AT_CENTRE`, shows the distance) and success
-- History and next eligible date after staff mark a booking Completed
-- First call after the API has slept (loading indicator shows, no crash)
+Use two donor accounts:
+- **Account A:** new, no donations, with an email you own (a Gmail alias like `yourname+donor1@gmail.com` works)
+- **Account B:** your current account, still in the 56-day cooldown
+
+Do the steps in this order, because each one sets up the next. Take a screenshot at each step.
+
+| # | Account | Test | Expected result |
+|---|---|---|---|
+| 1 | A | First eligibility check after the API has been idle for 15+ minutes | Loading shows for up to a minute, no crash |
+| 2 | A | Answer one question wrongly | Not eligible, with the reason |
+| 3 | B | Check eligibility | Too soon, with the next eligible date |
+| 4 | A | Answer everything correctly, then book for **today** | Booking succeeds and the confirmation email arrives |
+| 5 | A | Try to book again | Told there is already an active booking |
+| 6 | A | Check in away from the centre | Refused (`NOT_AT_CENTRE`), showing the distance |
+| 7 | A | Check in within 100 m of the centre | Check-in succeeds |
+| 8 | Staff | Mark A **Eligible**, then **Complete** | A leaves the queue (also gives staff screenshots) |
+| 9 | A | Open Donation History | Shows the donation, and the next date is 56 days after the booking |
+
+Harder ones:
+- **Step 7:** if you can't go to the centre, use a test centre in Firestore with your own coordinates. The staff account must belong to that centre for step 8.
+- **Slot full (`SLOT_FULL`):** needs 5 active bookings in the same slot, each from a different account. If that isn't practical, check whether the API unit tests cover it and cite those in the report.
 
 ## Task 8: Before submission
 
