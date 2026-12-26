@@ -22,7 +22,12 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.darahkita.R;
+import com.example.darahkita.utils.PasswordToggle;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class LoginActivity extends AppCompatActivity {
@@ -44,6 +49,7 @@ public class LoginActivity extends AppCompatActivity {
 
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
+        PasswordToggle.setup(etPassword, findViewById(R.id.btnTogglePassword));
         btnLogin = findViewById(R.id.btnLogin);
         tvRegister = findViewById(R.id.tvRegister);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
@@ -66,6 +72,7 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
 
         if (TextUtils.isEmpty(email)) { etEmail.setError("Email is required"); return; }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) { etEmail.setError("Please enter a valid email address"); return; }
         if (TextUtils.isEmpty(password)) { etPassword.setError("Password is required"); return; }
 
         progressBar.setVisibility(View.VISIBLE);
@@ -83,10 +90,34 @@ public class LoginActivity extends AppCompatActivity {
                     } else {
                         Log.e(TAG, "Auth sign-in failed", task.getException());
                         Toast.makeText(LoginActivity.this,
-                                "Login failed: " + task.getException().getMessage(),
+                                loginErrorMessage(task.getException()),
                                 Toast.LENGTH_LONG).show();
                     }
                 });
+    }
+
+    /**
+     * Wrong password and unknown email share one message on purpose,
+     * so the app does not reveal which emails have accounts.
+     */
+    private String loginErrorMessage(Exception e) {
+        if (e instanceof FirebaseAuthInvalidCredentialsException
+                || e instanceof FirebaseAuthInvalidUserException) {
+            return "Incorrect email or password.";
+        }
+        // firebase-auth 22.1.1 has no exception class for this server code (sent when email
+        // enumeration protection is on), so it arrives as a generic "internal error".
+        if (e != null && e.getMessage() != null
+                && e.getMessage().contains("INVALID_LOGIN_CREDENTIALS")) {
+            return "Incorrect email or password.";
+        }
+        if (e instanceof FirebaseNetworkException) {
+            return "No internet connection. Please try again.";
+        }
+        if (e instanceof FirebaseTooManyRequestsException) {
+            return "Too many attempts. Please try again later.";
+        }
+        return "Login failed. Please try again.";
     }
 
     private void goToDashboard() {

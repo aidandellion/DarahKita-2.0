@@ -12,4 +12,9 @@
         <item name="windowNoTitle">true</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
+
+    <!-- Login, Register and donor Profile / Edit Profile: look the same in dark mode as in light mode -->
+    <style name="Theme.DarahKita.AlwaysLight" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
 </resources>
