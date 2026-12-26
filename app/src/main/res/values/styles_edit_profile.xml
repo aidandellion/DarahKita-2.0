@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Edit Profile rows. Colours, sizes and backgrounds follow activity_profile.xml (View Profile). -->
+    <style name="EditProfile" />
+
+    <style name="EditProfile.Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">14dp</item>
+        <item name="android:background">@drawable/bg_field_rounded</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingBottom">3dp</item>
+    </style>
+
+    <!-- Decorative: the title next to it already names the field -->
+    <style name="EditProfile.Icon">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- Holds the value with its title drawn on top, so tapping the title also opens the field -->
+    <style name="EditProfile.FieldBox">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">16dp</item>
+    </style>
+
+    <style name="EditProfile.Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/staff_ui_text_secondary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- paddingTop leaves room for the title; it is in sp so it grows with the phone's font size -->
+    <style name="EditProfile.Value">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">top|start</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingTop">23sp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textColor">@color/darahkita_text_secondary</item>
+        <item name="android:textColorHint">#A8A8A8</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Keeps Material's tap-to-open dropdown but hides its outline and floating label -->
+    <style name="EditProfile.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundColor">@android:color/transparent</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="endIconDrawable">@drawable/ic_expand_more</item>
+        <item name="endIconTint">@color/darahkita_red</item>
+    </style>
+</resources>
