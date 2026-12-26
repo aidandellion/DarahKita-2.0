@@ -16,6 +16,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.darahkita.R;
+import com.example.darahkita.utils.PasswordToggle;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -53,6 +54,7 @@ public class RegisterActivity extends AppCompatActivity {
         etPhone = findViewById(R.id.etPhone);
         etDob = findViewById(R.id.etDob);
         etPassword = findViewById(R.id.etPassword);
+        PasswordToggle.setup(etPassword, findViewById(R.id.btnTogglePassword));
         etAddress = findViewById(R.id.etAddress);
         spinnerBloodType = findViewById(R.id.spinnerBloodType);
         spinnerGender = findViewById(R.id.spinnerGender);
